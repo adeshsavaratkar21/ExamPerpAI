@@ -142,49 +142,43 @@ export default function LoginPage({ onLogin }) {
   };
 
   return (
-    <div className="min-h-screen w-full bg-[#080C09] flex items-center justify-center p-4 sm:p-6 md:p-10 font-sans selection:bg-[#22C55E] selection:text-[#080C09] relative overflow-hidden">
-      {/* Decorative ambient military radar glows */}
-      <div className="absolute -top-40 -left-40 w-96 h-96 bg-[#22C55E]/15 rounded-full blur-3xl pointer-events-none" />
-      <div className="absolute -bottom-40 -right-40 w-96 h-96 bg-[#16A34A]/10 rounded-full blur-3xl pointer-events-none" />
-      <div 
-        className="absolute inset-0 pointer-events-none opacity-20"
-        style={{
-          backgroundImage: 'linear-gradient(rgba(34, 197, 94, 0.15) 1px, transparent 1px), linear-gradient(90deg, rgba(34, 197, 94, 0.15) 1px, transparent 1px)',
-          backgroundSize: '32px 32px'
-        }}
-      />
+    <div className="min-h-screen w-full bg-[#0F111A] flex items-center justify-center p-4 sm:p-6 md:p-10 font-sans selection:bg-amber-300 selection:text-gray-950 relative overflow-hidden">
+      {/* Decorative ambient background glows */}
+      <div className="absolute -top-40 -left-40 w-96 h-96 bg-amber-400/10 rounded-full blur-3xl pointer-events-none" />
+      <div className="absolute -bottom-40 -right-40 w-96 h-96 bg-indigo-500/10 rounded-full blur-3xl pointer-events-none" />
+      <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[700px] h-[700px] bg-gradient-to-tr from-amber-500/5 via-indigo-500/5 to-transparent rounded-full blur-3xl pointer-events-none" />
 
       {/* Main Container Card */}
-      <div className="w-full max-w-5xl bg-[#0D1610] rounded-3xl md:rounded-[32px] shadow-[0_0_50px_rgba(34,197,94,0.15)] overflow-hidden grid grid-cols-1 lg:grid-cols-12 border border-[#1F3826] relative z-10 tactical-hud-bracket">
+      <div className="w-full max-w-5xl bg-white rounded-3xl md:rounded-[32px] shadow-2xl overflow-hidden grid grid-cols-1 lg:grid-cols-12 border border-gray-100/20 relative z-10">
         
         {/* Left Side: Modern Interactive Authentication Form */}
-        <div className="lg:col-span-7 p-6 sm:p-10 md:p-12 flex flex-col justify-between bg-[#0D1610] text-[#DCFCE7]">
+        <div className="lg:col-span-7 p-6 sm:p-10 md:p-12 flex flex-col justify-between bg-white">
           <div>
             {/* Top Brand Identity */}
             <div className="flex items-center justify-between mb-8">
               <div className="flex items-center gap-3">
-                <div className="w-10 h-10 rounded-2xl bg-[#22C55E] flex items-center justify-center font-black text-[#080C09] text-xl shadow-[0_0_15px_rgba(34,197,94,0.4)]">
+                <div className="w-10 h-10 rounded-2xl bg-amber-300 flex items-center justify-center font-black text-gray-950 text-xl shadow-sm">
                   ⚡
                 </div>
                 <div>
-                  <span className="font-black text-lg tracking-wider text-white block leading-tight font-mono">
-                    EXAMPREP // OPS
+                  <span className="font-extrabold text-lg tracking-tight text-gray-900 block leading-tight">
+                    ExamPrepAi
                   </span>
-                  <span className="text-[10px] font-bold uppercase tracking-wider text-[#22C55E] font-mono">
-                    [ MILITARY COMMAND TERMINAL ]
+                  <span className="text-[10px] font-bold uppercase tracking-wider text-gray-400">
+                    Smart Study Suite
                   </span>
                 </div>
               </div>
 
               {/* Mode Toggle Pills */}
-              <div className="bg-[#070D08] p-1 rounded-2xl flex items-center gap-1 border border-[#1F3826]">
+              <div className="bg-gray-100 p-1 rounded-2xl flex items-center gap-1 border border-gray-200/80">
                 <button
                   type="button"
                   onClick={() => { setMode('login'); setErrorMessage(''); }}
-                  className={`px-3.5 py-1.5 rounded-xl text-xs font-bold transition-all cursor-pointer ${
+                  className={`px-3.5 py-1.5 rounded-xl text-xs font-bold transition-all ${
                     mode === 'login'
-                      ? 'bg-[#22C55E] text-[#080C09] font-black shadow-xs'
-                      : 'text-[#86EFAC] hover:text-white'
+                      ? 'bg-white text-gray-950 shadow-xs'
+                      : 'text-gray-500 hover:text-gray-900'
                   }`}
                 >
                   Sign In
@@ -192,10 +186,10 @@ export default function LoginPage({ onLogin }) {
                 <button
                   type="button"
                   onClick={() => { setMode('register'); setErrorMessage(''); }}
-                  className={`px-3.5 py-1.5 rounded-xl text-xs font-bold transition-all cursor-pointer ${
+                  className={`px-3.5 py-1.5 rounded-xl text-xs font-bold transition-all ${
                     mode === 'register'
-                      ? 'bg-[#22C55E] text-[#080C09] font-black shadow-xs'
-                      : 'text-[#86EFAC] hover:text-white'
+                      ? 'bg-white text-gray-950 shadow-xs'
+                      : 'text-gray-500 hover:text-gray-900'
                   }`}
                 >
                   Register
