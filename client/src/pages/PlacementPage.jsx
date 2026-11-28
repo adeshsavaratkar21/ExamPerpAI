@@ -175,38 +175,38 @@ export default function PlacementPage({ studentProfile }) {
   return (
     <div className="space-y-6 pb-12 animate-in fade-in duration-200">
       
-      {/* 1. HERO BANNER: DSA & PLACEMENT DASHBOARD */}
-      <div className="relative rounded-3xl bg-gradient-to-r from-[#11121C] via-[#1A1B2B] to-[#25283D] p-6 sm:p-8 text-white shadow-xl overflow-hidden border border-gray-800">
-        <div className="absolute top-0 right-0 w-96 h-96 bg-amber-400/10 rounded-full blur-3xl pointer-events-none" />
-        <div className="absolute -bottom-20 left-40 w-80 h-80 bg-indigo-500/10 rounded-full blur-3xl pointer-events-none" />
+      {/* 1. HERO BANNER: DSA & PLACEMENT DASHBOARD // INDIAN ARMY SPEC-OPS COMMAND */}
+      <div className="relative rounded-3xl bg-gradient-to-r from-[#142417] via-[#1E3522] to-[#111E13] p-6 sm:p-8 text-white shadow-xl overflow-hidden border border-[#395E3D]">
+        <div className="absolute top-0 right-0 w-96 h-96 bg-emerald-500/10 rounded-full blur-3xl pointer-events-none" />
+        <div className="absolute -bottom-20 left-40 w-80 h-80 bg-amber-400/10 rounded-full blur-3xl pointer-events-none" />
 
         <div className="relative z-10 flex flex-col md:flex-row md:items-center justify-between gap-6">
           <div className="max-w-2xl">
-            <div className="flex items-center gap-2 px-3 py-1 rounded-full bg-amber-400/15 border border-amber-400/30 text-amber-300 text-xs font-bold w-fit mb-3">
-              <Briefcase className="w-3.5 h-3.5" />
-              <span>Campus Placement & Technical Interview Prep 2024-25</span>
+            <div className="flex items-center gap-2 px-3 py-1 rounded-full bg-[#2E411F] border border-[#526E2E] text-[#FDE047] text-xs font-mono font-bold w-fit mb-3">
+              <Briefcase className="w-3.5 h-3.5 text-[#FDE047]" />
+              <span>BHARATIYA SENA // CAMPUS PLACEMENT &amp; INTERVIEW COMMAND 2024-25</span>
             </div>
-            <h1 className="text-2xl sm:text-3xl font-black tracking-tight leading-tight">
-              DSA & Technical Placement Mode 🚀
+            <h1 className="text-2xl sm:text-3xl font-black tracking-tight leading-tight font-orbitron">
+              DSA &amp; Technical Placement Mode 🚀
             </h1>
-            <p className="text-xs sm:text-sm text-gray-300 font-medium mt-2 leading-relaxed">
+            <p className="text-xs sm:text-sm text-[#D1E7D4] font-medium mt-2 leading-relaxed">
               Connect your LeetCode profile, solve problems following the structured DSA Sheet sequence, and master Core CS subjects (CCN, OS, DBMS, OOPs, SQL) for campus placement drives.
             </p>
           </div>
 
           {/* Overall Placement Readiness Gauge */}
-          <div className="bg-white/10 backdrop-blur-md rounded-2xl p-4 sm:p-5 border border-white/10 flex items-center gap-4 shrink-0 shadow-lg">
+          <div className="bg-[#0E1A11]/85 backdrop-blur-md rounded-2xl p-4 sm:p-5 border border-[#2B4830] flex items-center gap-4 shrink-0 shadow-lg">
             <div className="relative w-16 h-16 flex items-center justify-center">
               <svg className="w-full h-full -rotate-90" viewBox="0 0 36 36">
                 <path
-                  className="text-white/20"
+                  className="text-white/10"
                   strokeWidth="3.5"
                   stroke="currentColor"
                   fill="none"
                   d="M18 2.0845 a 15.9155 15.9155 0 0 1 0 31.831 a 15.9155 15.9155 0 0 1 0 -31.831"
                 />
                 <path
-                  className="text-amber-400"
+                  className="text-[#FDE047]"
                   strokeDasharray={`${readinessIndex}, 100`}
                   strokeWidth="3.5"
                   strokeLinecap="round"
@@ -215,18 +215,18 @@ export default function PlacementPage({ studentProfile }) {
                   d="M18 2.0845 a 15.9155 15.9155 0 0 1 0 31.831 a 15.9155 15.9155 0 0 1 0 -31.831"
                 />
               </svg>
-              <span className="absolute text-sm font-black text-white">
+              <span className="absolute text-sm font-black text-white font-mono">
                 {readinessIndex}%
               </span>
             </div>
             <div>
-              <p className="text-[11px] uppercase tracking-wider text-amber-300 font-black">
+              <p className="text-[11px] uppercase tracking-wider text-[#FDE047] font-black font-mono">
                 Placement Readiness
               </p>
-              <p className="text-xs font-semibold text-white mt-0.5">
-                {readinessIndex >= 75 ? '🔥 Interview Ready' : '📈 Good Progress'}
+              <p className="text-xs font-bold text-white mt-0.5">
+                {readinessIndex >= 75 ? '🔥 Combat Ready' : '📈 Good Progress'}
               </p>
-              <p className="text-[10px] text-gray-400 font-medium mt-0.5">
+              <p className="text-[10px] text-[#A7CCA9] font-medium mt-0.5">
                 {totalLeetCodeSolved} LeetCode Problems Tracked
               </p>
             </div>
@@ -234,16 +234,16 @@ export default function PlacementPage({ studentProfile }) {
         </div>
 
         {/* 4 Main Mode Selectors: LeetCode vs AtoZ Sheet vs Core Subjects vs Companies */}
-        <div className="flex items-center gap-2 mt-6 pt-6 border-t border-white/10 overflow-x-auto">
+        <div className="flex items-center gap-2 mt-6 pt-6 border-t border-[#2B4830]/80 overflow-x-auto">
           <button
             onClick={() => setActiveMainTab('all_leetcode')}
             className={`px-4 py-2 rounded-xl text-xs font-black flex items-center gap-2 transition-all shrink-0 ${
               activeMainTab === 'all_leetcode'
-                ? 'bg-amber-300 text-gray-950 shadow-md scale-102'
-                : 'text-gray-300 hover:text-white hover:bg-white/10'
+                ? 'bg-[#3D4C28] text-white border border-[#5A7339] shadow-army-gold scale-102'
+                : 'text-[#C5DCC7] hover:text-white bg-[#142317] hover:bg-[#1A2F1E] border border-[#2B4830]'
             }`}
           >
-            <Sparkles className="w-4 h-4 text-amber-500" />
+            <Sparkles className="w-4 h-4 text-[#FDE047]" />
             <span>LeetCode</span>
           </button>
 
@@ -251,11 +251,11 @@ export default function PlacementPage({ studentProfile }) {
             onClick={() => setActiveMainTab('striver')}
             className={`px-4 py-2 rounded-xl text-xs font-black flex items-center gap-2 transition-all shrink-0 ${
               activeMainTab === 'striver'
-                ? 'bg-amber-300 text-gray-950 shadow-md scale-102'
-                : 'text-gray-300 hover:text-white hover:bg-white/10'
+                ? 'bg-[#3D4C28] text-white border border-[#5A7339] shadow-army-gold scale-102'
+                : 'text-[#C5DCC7] hover:text-white bg-[#142317] hover:bg-[#1A2F1E] border border-[#2B4830]'
             }`}
           >
-            <Code2 className="w-4 h-4" />
+            <Code2 className="w-4 h-4 text-[#86EFAC]" />
             <span>AtoZ Sheet</span>
           </button>
           
@@ -263,46 +263,46 @@ export default function PlacementPage({ studentProfile }) {
             onClick={() => setActiveMainTab('core_cs')}
             className={`px-4 py-2 rounded-xl text-xs font-black flex items-center gap-2 transition-all shrink-0 ${
               activeMainTab === 'core_cs'
-                ? 'bg-amber-300 text-gray-950 shadow-md scale-102'
-                : 'text-gray-300 hover:text-white hover:bg-white/10'
+                ? 'bg-[#3D4C28] text-white border border-[#5A7339] shadow-army-gold scale-102'
+                : 'text-[#C5DCC7] hover:text-white bg-[#142317] hover:bg-[#1A2F1E] border border-[#2B4830]'
             }`}
           >
-            <Layers className="w-4 h-4" />
+            <Layers className="w-4 h-4 text-[#FDE047]" />
             <span>Core Subjects Hub (CCN, OS, DBMS, OOPs, SQL)</span>
           </button>
 
           <button
             onClick={() => setActiveMainTab('companies')}
-            className={`px-4 py-2 rounded-xl text-xs font-black flex items-center gap-2 transition-all ${
+            className={`px-4 py-2 rounded-xl text-xs font-black flex items-center gap-2 transition-all shrink-0 ${
               activeMainTab === 'companies'
-                ? 'bg-amber-300 text-gray-950 shadow-md scale-102'
-                : 'text-gray-300 hover:text-white hover:bg-white/10'
+                ? 'bg-[#3D4C28] text-white border border-[#5A7339] shadow-army-gold scale-102'
+                : 'text-[#C5DCC7] hover:text-white bg-[#142317] hover:bg-[#1A2F1E] border border-[#2B4830]'
             }`}
           >
-            <Building2 className="w-4 h-4" />
-            <span>Target Recruiters & CTCs</span>
+            <Building2 className="w-4 h-4 text-[#86EFAC]" />
+            <span>Target Recruiters &amp; CTCs</span>
           </button>
         </div>
       </div>
 
       {/* 2. LEETCODE PROFILE INTEGRATION & SYNC SECTION */}
       {(!leetcodeUsername || isEditingHandle || !leetcodeData) ? (
-        <div className="bg-white rounded-3xl p-6 sm:p-7 shadow-sm border border-amber-300/60 bg-gradient-to-br from-white via-white to-amber-50/40">
+        <div className="bg-[#142317] rounded-3xl p-6 sm:p-7 shadow-sm border border-[#2B4830]">
           <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-6">
             <div className="flex items-start gap-4 max-w-xl">
-              <div className="w-12 h-12 rounded-2xl bg-[#FFA116]/15 border border-[#FFA116]/30 flex items-center justify-center font-black text-[#FFA116] text-2xl shrink-0 shadow-xs">
+              <div className="w-12 h-12 rounded-2xl bg-[#3D4C28] border border-[#5A7339] flex items-center justify-center font-black text-[#FEF08A] text-2xl shrink-0 shadow-xs">
                 ⚡
               </div>
               <div>
                 <div className="flex items-center gap-2">
-                  <h2 className="text-lg font-black text-gray-900 tracking-tight">
+                  <h2 className="text-lg font-black text-white tracking-tight font-orbitron">
                     Sync Your LeetCode Profile
                   </h2>
-                  <span className="px-2.5 py-0.5 rounded-full bg-amber-400 text-gray-950 text-[10px] font-black shadow-2xs">
+                  <span className="px-2.5 py-0.5 rounded-full bg-[#354522] border border-[#4B5320] text-[#FDE047] text-[10px] font-black font-mono shadow-2xs">
                     ENTER PROFILE NAME
                   </span>
                 </div>
-                <p className="text-xs sm:text-sm text-gray-600 font-medium mt-1 leading-relaxed">
+                <p className="text-xs sm:text-sm text-[#C5DCC7] font-medium mt-1 leading-relaxed">
                   Please enter your LeetCode profile username below so ExamPrep can live-sync your real-time solved problems, acceptance rate, and contest rankings!
                 </p>
               </div>
@@ -317,23 +317,23 @@ export default function PlacementPage({ studentProfile }) {
                   value={inputUsername}
                   onChange={(e) => setInputUsername(e.target.value)}
                   placeholder="Enter your LeetCode username..."
-                  className="w-full bg-white border border-gray-300 focus:border-amber-400 rounded-2xl py-2.5 px-4 text-xs sm:text-sm font-semibold text-gray-900 placeholder-gray-400 focus:outline-none focus:ring-2 focus:ring-amber-200/50 shadow-2xs transition-all"
+                  className="w-full bg-[#0E1A11] border border-[#2B4830] focus:border-[#4B5320] rounded-2xl py-2.5 px-4 text-xs sm:text-sm font-semibold text-white placeholder-[#789A7E] focus:outline-none focus:ring-2 focus:ring-[#86EFAC]/30 shadow-2xs transition-all"
                 />
               </div>
 
               <button
                 type="submit"
                 disabled={isLinking}
-                className="px-5 py-2.5 bg-gray-950 hover:bg-gray-900 text-white rounded-2xl text-xs font-black flex items-center justify-center gap-2 shadow-sm transition-all disabled:opacity-60 whitespace-nowrap"
+                className="px-5 py-2.5 bg-[#3D4C28] hover:bg-[#4B5320] border border-[#5A7339] text-[#FEF08A] rounded-2xl text-xs font-black flex items-center justify-center gap-2 shadow-sm transition-all disabled:opacity-60 whitespace-nowrap"
               >
                 {isLinking ? (
                   <>
-                    <div className="w-3.5 h-3.5 border-2 border-white/30 border-t-white rounded-full animate-spin" />
+                    <div className="w-3.5 h-3.5 border-2 border-[#FEF08A]/30 border-t-[#FEF08A] rounded-full animate-spin" />
                     <span>Syncing Data...</span>
                   </>
                 ) : (
                   <>
-                    <LinkIcon className="w-3.5 h-3.5 text-amber-300" />
+                    <LinkIcon className="w-3.5 h-3.5 text-[#FEF08A]" />
                     <span>Sync With LeetCode ⚡</span>
                   </>
                 )}
@@ -343,7 +343,7 @@ export default function PlacementPage({ studentProfile }) {
                 <button
                   type="button"
                   onClick={() => setIsEditingHandle(false)}
-                  className="px-4 py-2.5 border border-gray-200 hover:bg-white text-gray-600 rounded-2xl text-xs font-bold transition-colors"
+                  className="px-4 py-2.5 border border-[#2B4830] hover:bg-[#1C3220] text-[#C5DCC7] rounded-2xl text-xs font-bold transition-colors"
                 >
                   Cancel
                 </button>
@@ -352,8 +352,8 @@ export default function PlacementPage({ studentProfile }) {
           </div>
 
           {/* Quick Demo Handles helper */}
-          <div className="mt-4 pt-4 border-t border-gray-100 flex items-center gap-2 flex-wrap text-xs">
-            <span className="text-gray-400 font-bold text-[11px]">Or try a student handle:</span>
+          <div className="mt-4 pt-4 border-t border-[#2B4830]/80 flex items-center gap-2 flex-wrap text-xs">
+            <span className="text-[#A7CCA9] font-bold text-[11px] font-mono">Or try a student handle:</span>
             {['neetcode', 'tourist', 'coder_dev'].map(demo => (
               <button
                 key={demo}
@@ -362,7 +362,7 @@ export default function PlacementPage({ studentProfile }) {
                   setInputUsername(demo);
                   fetchLeetcodeProfile(demo);
                 }}
-                className="px-2.5 py-1 rounded-xl bg-white border border-gray-200 hover:border-amber-400 hover:bg-amber-50 text-gray-700 hover:text-amber-900 font-bold text-[11px] transition-colors shadow-3xs"
+                className="px-2.5 py-1 rounded-xl bg-[#0E1A11] border border-[#2B4830] hover:border-[#4B5320] hover:bg-[#1C3220] text-[#FEF08A] font-bold text-[11px] transition-colors shadow-3xs font-mono"
               >
                 {demo}
               </button>
@@ -370,24 +370,24 @@ export default function PlacementPage({ studentProfile }) {
           </div>
         </div>
       ) : (
-        <div className="bg-white rounded-3xl p-6 sm:p-7 shadow-sm border border-gray-200/80">
-          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-6 pb-5 border-b border-gray-100">
+        <div className="bg-[#142317] rounded-3xl p-6 sm:p-7 shadow-sm border border-[#2B4830]">
+          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-6 pb-5 border-b border-[#2B4830]/80">
             <div className="flex items-center gap-3">
-              <div className="w-11 h-11 rounded-2xl bg-[#FFA116]/15 border border-[#FFA116]/30 flex items-center justify-center font-black text-[#FFA116] text-xl shadow-xs">
+              <div className="w-11 h-11 rounded-2xl bg-[#3D4C28] border border-[#5A7339] flex items-center justify-center font-black text-[#FEF08A] text-xl shadow-xs">
                 ⚡
               </div>
               <div>
                 <div className="flex items-center gap-2">
-                  <h2 className="text-lg font-black text-gray-900 tracking-tight">
+                  <h2 className="text-lg font-black text-white tracking-tight font-orbitron">
                     Synced LeetCode Profile
                   </h2>
-                  <span className="px-2.5 py-0.5 rounded-full bg-emerald-50 border border-emerald-200 text-emerald-700 text-[10px] font-extrabold flex items-center gap-1">
-                    <span className="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-pulse" />
+                  <span className="px-2.5 py-0.5 rounded-full bg-[#203923] border border-[#3E6645] text-[#86EFAC] text-[10px] font-extrabold flex items-center gap-1 font-mono">
+                    <span className="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse" />
                     LIVE SYNCED
                   </span>
                 </div>
-                <p className="text-xs text-gray-400 font-medium mt-0.5">
-                  ExamPrep is live-synced with LeetCode handle <strong className="text-gray-800 font-bold">@{leetcodeUsername}</strong>
+                <p className="text-xs text-[#A7CCA9] font-medium mt-0.5">
+                  ExamPrep is live-synced with LeetCode handle <strong className="text-[#FDE047] font-bold font-mono">@{leetcodeUsername}</strong>
                 </p>
               </div>
             </div>
@@ -397,7 +397,7 @@ export default function PlacementPage({ studentProfile }) {
               <button
                 onClick={() => fetchLeetcodeProfile(leetcodeUsername)}
                 disabled={isLinking}
-                className="px-3.5 py-2 rounded-xl border border-gray-200 bg-gray-50 hover:bg-gray-100 text-gray-700 text-xs font-bold flex items-center gap-1.5 transition-colors"
+                className="px-3.5 py-2 rounded-xl border border-[#2B4830] bg-[#1C3220] hover:bg-[#25422A] text-white text-xs font-bold flex items-center gap-1.5 transition-colors"
                 title="Re-sync data from LeetCode"
               >
                 <RefreshCw className={`w-3.5 h-3.5 ${isLinking ? 'animate-spin' : ''}`} />
@@ -409,16 +409,16 @@ export default function PlacementPage({ studentProfile }) {
                   setInputUsername(leetcodeUsername);
                   setIsEditingHandle(true);
                 }}
-                className="px-3.5 py-2 rounded-xl bg-amber-300 hover:bg-amber-400 text-gray-950 text-xs font-black flex items-center gap-1.5 transition-colors shadow-2xs"
+                className="px-3.5 py-2 rounded-xl bg-[#3D4C28] hover:bg-[#4B5320] border border-[#5A7339] text-[#FEF08A] text-xs font-black flex items-center gap-1.5 transition-colors shadow-2xs"
                 title="Enter another LeetCode profile name"
               >
-                <LinkIcon className="w-3.5 h-3.5 text-gray-950" />
+                <LinkIcon className="w-3.5 h-3.5 text-[#FEF08A]" />
                 <span>Change LeetCode Profile</span>
               </button>
 
               <button
                 onClick={handleUnlink}
-                className="px-3 py-2 rounded-xl border border-rose-200 text-rose-600 hover:bg-rose-50 text-xs font-bold flex items-center gap-1.5 transition-colors"
+                className="px-3 py-2 rounded-xl border border-rose-900/60 bg-rose-950/30 text-rose-300 hover:bg-rose-900/40 text-xs font-bold flex items-center gap-1.5 transition-colors"
                 title="Unlink profile"
               >
                 <Unlink className="w-3.5 h-3.5" />
@@ -430,94 +430,94 @@ export default function PlacementPage({ studentProfile }) {
           {/* LeetCode Live Details */}
           <div className="grid grid-cols-1 md:grid-cols-12 gap-5 items-center">
             {/* Student LeetCode Info */}
-            <div className="md:col-span-4 p-4 rounded-2xl bg-gray-50 border border-gray-100 flex items-center gap-4">
+            <div className="md:col-span-4 p-4 rounded-2xl bg-[#0E1A11] border border-[#233B27] flex items-center gap-4">
               <div className="relative">
                 <img
                   src={leetcodeData.avatar || "https://assets.leetcode.com/users/default_avatar.jpg"}
                   alt={leetcodeData.username}
-                  className="w-14 h-14 rounded-2xl object-cover border-2 border-amber-300 shadow-sm"
+                  className="w-14 h-14 rounded-2xl object-cover border-2 border-[#4B5320] shadow-sm"
                   onError={(e) => {
                     e.currentTarget.src = "https://assets.leetcode.com/users/default_avatar.jpg";
                   }}
                 />
-                <span className="absolute -bottom-1 -right-1 w-4 h-4 rounded-full bg-emerald-500 border-2 border-white" />
+                <span className="absolute -bottom-1 -right-1 w-4 h-4 rounded-full bg-emerald-500 border-2 border-[#0E1A11]" />
               </div>
               <div className="min-w-0 flex-1">
                 <div className="flex items-center gap-1.5">
-                  <h3 className="text-sm font-black text-gray-900 truncate">
+                  <h3 className="text-sm font-black text-white truncate">
                     {leetcodeData.real_name || leetcodeData.username}
                   </h3>
                   <a
                     href={leetcodeData.profile_url}
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="text-gray-400 hover:text-amber-600 transition-colors"
+                    className="text-[#A7CCA9] hover:text-[#FEF08A] transition-colors"
                     title="Open on LeetCode"
                   >
                     <ExternalLink className="w-3.5 h-3.5" />
                   </a>
                 </div>
-                <p className="text-xs text-amber-600 font-extrabold mt-0.5">
+                <p className="text-xs text-[#FDE047] font-extrabold mt-0.5 font-mono">
                   @{leetcodeData.username}
                 </p>
                 <div className="flex items-center gap-2 mt-1">
-                  <span className="flex items-center gap-1 text-[11px] font-bold text-gray-500">
-                    <Trophy className="w-3 h-3 text-amber-500" />
+                  <span className="flex items-center gap-1 text-[11px] font-bold text-[#C5DCC7] font-mono">
+                    <Trophy className="w-3 h-3 text-[#FDE047]" />
                     Rank #{Number(leetcodeData.ranking || 120000).toLocaleString()}
                   </span>
                 </div>
               </div>
             </div>
 
-            {/* Solved Stats Grid */}
+            {/* Solved Stats Grid: TOTAL SOLVED, EASY, MEDIUM, HARD (High Contrast Indian Army HUD) */}
             <div className="md:col-span-8 grid grid-cols-2 sm:grid-cols-4 gap-3">
-              <div className="p-3.5 rounded-2xl bg-amber-50/70 border border-amber-200/70 text-center">
-                <span className="text-[10px] font-extrabold uppercase tracking-wider text-amber-800 block">
+              <div className="p-3.5 rounded-2xl bg-[#162719] border border-[#2C4830] text-center shadow-xs">
+                <span className="text-[10px] font-black uppercase tracking-wider text-[#E5C158] block font-mono">
                   Total Solved
                 </span>
-                <span className="text-2xl font-black text-gray-950 block mt-0.5">
+                <span className="text-2xl font-black text-white block mt-0.5">
                   {leetcodeData.total_solved || 0}
                 </span>
-                <span className="text-[10px] font-bold text-amber-700">
+                <span className="text-[10px] font-bold text-[#C5DCC7]">
                   Target: {targetProblems}+
                 </span>
               </div>
 
-              <div className="p-3.5 rounded-2xl bg-emerald-50/70 border border-emerald-200/70 text-center">
-                <span className="text-[10px] font-extrabold uppercase tracking-wider text-emerald-800 block">
+              <div className="p-3.5 rounded-2xl bg-[#132617] border border-[#274B2A] text-center shadow-xs">
+                <span className="text-[10px] font-black uppercase tracking-wider text-[#86EFAC] block font-mono">
                   Easy
                 </span>
-                <span className="text-2xl font-black text-emerald-700 block mt-0.5">
+                <span className="text-2xl font-black text-[#86EFAC] block mt-0.5">
                   {leetcodeData.easy_solved || 0}
                 </span>
-                <span className="text-[10px] font-bold text-emerald-600">
+                <span className="text-[10px] font-bold text-[#A7CCA9]">
                   Fundamentals
                 </span>
               </div>
 
-              <div className="p-3.5 rounded-2xl bg-orange-50/70 border border-orange-200/70 text-center relative overflow-hidden">
+              <div className="p-3.5 rounded-2xl bg-[#242111] border border-[#4D421D] text-center relative overflow-hidden shadow-xs">
                 <div className="absolute top-1 right-1">
-                  <Flame className="w-3.5 h-3.5 text-orange-500" />
+                  <Flame className="w-3.5 h-3.5 text-[#FDE047]" />
                 </div>
-                <span className="text-[10px] font-extrabold uppercase tracking-wider text-orange-800 block">
+                <span className="text-[10px] font-black uppercase tracking-wider text-[#FDE047] block font-mono">
                   Medium
                 </span>
-                <span className="text-2xl font-black text-orange-700 block mt-0.5">
+                <span className="text-2xl font-black text-[#FDE047] block mt-0.5">
                   {leetcodeData.medium_solved || 0}
                 </span>
-                <span className="text-[10px] font-bold text-orange-600">
+                <span className="text-[10px] font-bold text-[#E0CCA7]">
                   Interview Core
                 </span>
               </div>
 
-              <div className="p-3.5 rounded-2xl bg-rose-50/70 border border-rose-200/70 text-center">
-                <span className="text-[10px] font-extrabold uppercase tracking-wider text-rose-800 block">
+              <div className="p-3.5 rounded-2xl bg-[#281517] border border-[#52252B] text-center shadow-xs">
+                <span className="text-[10px] font-black uppercase tracking-wider text-[#FCA5A5] block font-mono">
                   Hard
                 </span>
-                <span className="text-2xl font-black text-rose-700 block mt-0.5">
+                <span className="text-2xl font-black text-[#FCA5A5] block mt-0.5">
                   {leetcodeData.hard_solved || 0}
                 </span>
-                <span className="text-[10px] font-bold text-rose-600">
+                <span className="text-[10px] font-bold text-[#E7B8B8]">
                   Top Product Firms
                 </span>
               </div>
