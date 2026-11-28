@@ -35,7 +35,8 @@ export default function CoursesPage({
   subjects = [],
   onLaunchQuizForChapter,
   onViewNotesForChapter,
-  onNavigateTab
+  onNavigateTab,
+  isTacticalMode = true
 }) {
   const subjectsArray = Array.isArray(subjects) ? subjects : [];
   const [activeFolderId, setActiveFolderId] = useState(selectedSubjectId || (subjectsArray.length > 0 ? subjectsArray[0].id : null));

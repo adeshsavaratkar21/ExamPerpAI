@@ -7,10 +7,22 @@ import {
   ArrowLeft, 
   Sparkles, 
   Clock, 
-  FileText
+  FileText,
+  Crosshair,
+  ShieldAlert,
+  Zap,
+  Target
 } from 'lucide-react';
 import confetti from 'canvas-confetti';
 import api from '../services/api';
+import tacticalAudio from '../utils/tacticalAudio';
+
+const PHONETIC_MAP = {
+  'A': 'ALPHA',
+  'B': 'BRAVO',
+  'C': 'CHARLIE',
+  'D': 'DELTA'
+};
 
 export default function QuizCard({ 
   quizData, 
@@ -44,6 +56,7 @@ export default function QuizCard({
 
   const handleSelectOption = (optionLetter) => {
     if (isCompleted) return;
+    tacticalAudio.playTargetLock();
     setSelectedAnswers(prev => ({
       ...prev,
       [currentQuestion.id]: optionLetter
@@ -64,6 +77,7 @@ export default function QuizCard({
       });
 
       setQuizResult(res.data);
+      tacticalAudio.playMissionVictory();
       if (onQuizCompleted) onQuizCompleted(res.data);
 
       if (res.data.accuracy_percent >= 70) {
@@ -255,18 +269,23 @@ export default function QuizCard({
                 className={`p-4 rounded-2xl border min-h-[64px] flex items-center justify-between gap-3 cursor-pointer transition-all ${cardStyle}`}
               >
                 <div className="flex items-center gap-3.5 min-w-0 flex-1">
-                  <span className={`w-8 h-8 rounded-xl flex items-center justify-center text-xs font-black border transition-colors shrink-0 ${
+                  <span className={`w-9 h-9 rounded-xl flex items-center justify-center text-xs font-black border transition-colors shrink-0 font-mono ${
                     isUserChoice 
-                      ? 'bg-gray-950 text-white border-gray-950' 
+                      ? 'bg-[#22C55E] text-[#080C09] border-[#22C55E] shadow-[0_0_12px_rgba(34,197,94,0.5)]' 
                       : (isCompleted && isCorrectOption 
                           ? 'bg-emerald-600 text-white border-emerald-600' 
-                          : 'bg-white text-gray-700 border-gray-300')
+                          : 'bg-[#142319] text-[#86EFAC] border-[#1F3826]')
                   }`}>
                     {letter}
                   </span>
-                  <span className="text-sm font-semibold leading-relaxed break-words">
-                    {opt.replace(/^[A-Da-d]\)\s*/, '')}
-                  </span>
+                  <div className="flex flex-col min-w-0">
+                    <span className="text-[10px] font-bold tracking-wider text-[#6B8F71] font-mono">
+                      [ TARGET {PHONETIC_MAP[letter] || letter} ]
+                    </span>
+                    <span className="text-sm font-semibold leading-relaxed break-words">
+                      {opt.replace(/^[A-Da-d]\)\s*/, '')}
+                    </span>
+                  </div>
                 </div>
 
                 {badgeComponent && (

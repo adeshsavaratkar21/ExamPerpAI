@@ -19,6 +19,7 @@ import {
   Briefcase
 } from 'lucide-react';
 import api from '../services/api';
+import TacticalMissionHUD from '../components/TacticalMissionHUD';
 
 export default function Dashboard({ 
   selectedSubjectId, 
@@ -29,7 +30,8 @@ export default function Dashboard({
   onRetryInitial,
   onNavigateTab,
   onLaunchQuizForChapter,
-  onViewNotesForChapter
+  onViewNotesForChapter,
+  isTacticalMode = true
 }) {
   const [readinessData, setReadinessData] = useState(null);
   const [loading, setLoading] = useState(false);
@@ -102,6 +104,31 @@ export default function Dashboard({
 
   return (
     <div className="space-y-8 animate-in fade-in duration-200">
+      {/* 0. TACTICAL MILITARY COMMAND HUD (Army Game Vibe) */}
+      {isTacticalMode && (
+        <TacticalMissionHUD
+          currentSubject={currentSubject}
+          readinessPct={readinessPct}
+          completedChapters={completedChapters}
+          totalChapters={totalChapters}
+          onLaunchQuiz={() => {
+            if (urgentTopic?.chapter_id && onLaunchQuizForChapter) {
+              onLaunchQuizForChapter(urgentTopic.chapter_id);
+            } else {
+              onNavigateTab('quiz');
+            }
+          }}
+          onViewNotes={() => {
+            if (urgentTopic?.chapter_id && onViewNotesForChapter) {
+              onViewNotesForChapter(urgentTopic.chapter_id);
+            } else {
+              onNavigateTab('notes');
+            }
+          }}
+          onViewPYQ={() => onNavigateTab('courses')}
+        />
+      )}
+
       {/* 1. Active Course Spotlight Hero Card */}
       <section className="student-card p-6 sm:p-7 relative overflow-hidden bg-gradient-to-br from-white via-white to-amber-50/40">
         <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-6">

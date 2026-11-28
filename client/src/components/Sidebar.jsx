@@ -27,32 +27,56 @@ export default function Sidebar({
   onOpenHelp,
   studentProfile,
   onOpenProfile,
-  onLogout
+  onLogout,
+  isTacticalMode = true,
+  onToggleTacticalMode
 }) {
   const menuItems = [
-    { id: 'dashboard', label: 'Dashboard', icon: LayoutDashboard },
-    { id: 'courses', label: 'My Courses', icon: FolderGit2 },
-    { id: 'placement', label: 'DSA & Placement', icon: Briefcase },
-    { id: 'quiz', label: 'Daily Quiz', icon: HelpCircle, badge: urgentCount > 0 ? `${urgentCount}` : null },
-    { id: 'notes', label: 'Notes', icon: FileText },
-    { id: 'readiness', label: 'Readiness Tracker', icon: Target },
-    { id: 'pyq', label: 'PYQ Papers', icon: BookOpen },
+    { id: 'dashboard', label: 'Tactical HQ', icon: LayoutDashboard },
+    { id: 'courses', label: 'Course Theatres', icon: FolderGit2 },
+    { id: 'placement', label: 'DSA Combat Drills', icon: Briefcase },
+    { id: 'quiz', label: 'Combat Quizzes', icon: HelpCircle, badge: urgentCount > 0 ? `${urgentCount}` : null },
+    { id: 'notes', label: 'Field Dossiers', icon: FileText },
+    { id: 'readiness', label: 'Combat Readiness', icon: Target },
+    { id: 'pyq', label: 'Classified PYQs', icon: BookOpen },
   ];
 
   return (
-    <aside className="w-72 bg-white border-r border-softBorder/80 flex flex-col justify-between p-4.5 shrink-0 h-screen sticky top-0 overflow-y-auto scrollbar-thin">
+    <aside className={`w-72 flex flex-col justify-between p-4.5 shrink-0 h-screen sticky top-0 overflow-y-auto scrollbar-thin transition-colors duration-300 ${
+      isTacticalMode 
+        ? 'bg-[#0A100C] border-r border-[#1B2F21] text-[#DCFCE7]' 
+        : 'bg-white border-r border-softBorder/80 text-gray-900'
+    }`}>
       <div className="flex flex-col min-h-0">
         {/* Brand Logo */}
         <div 
-          onClick={() => setCurrentTab('dashboard')}
-          className="flex items-center gap-3.5 cursor-pointer mt-3 mb-7 px-3 py-1.5 rounded-2xl hover:bg-gray-50/80 transition-all group shrink-0"
+          onClick={() => {
+            if (isTacticalMode) tacticalAudio.playTacticalBeep(980);
+            setCurrentTab('dashboard');
+          }}
+          className={`flex items-center gap-3.5 cursor-pointer mt-2 mb-6 px-3 py-2 rounded-2xl transition-all group shrink-0 ${
+            isTacticalMode 
+              ? 'hover:bg-[#121F17] border border-transparent hover:border-[#22C55E]/40' 
+              : 'hover:bg-gray-50/80'
+          }`}
         >
-          <div className="w-10 h-10 rounded-2xl bg-accentYellow flex items-center justify-center font-black text-gray-950 text-xl shadow-xs group-hover:scale-105 transition-transform shrink-0">
+          <div className={`w-10 h-10 rounded-2xl flex items-center justify-center font-black text-xl shadow-xs group-hover:scale-105 transition-transform shrink-0 ${
+            isTacticalMode 
+              ? 'bg-[#22C55E] text-[#080C09] shadow-[0_0_15px_rgba(34,197,94,0.4)]' 
+              : 'bg-accentYellow text-gray-950'
+          }`}>
             ⚡
           </div>
           <div className="flex flex-col justify-center min-w-0">
-            <span className="font-extrabold text-base tracking-tight text-gray-900 leading-tight">
-              ExamPrepAi
+            <span className={`font-black text-base tracking-tight leading-tight ${
+              isTacticalMode ? 'text-white font-mono tracking-wider' : 'text-gray-900'
+            }`}>
+              {isTacticalMode ? 'EXAMPREP // OPS' : 'ExamPrepAi'}
+            </span>
+            <span className={`text-[10px] font-bold ${
+              isTacticalMode ? 'text-[#00FF85] font-mono' : 'text-gray-400'
+            }`}>
+              {isTacticalMode ? 'MILITARY SPEC-OPS HUD' : 'Smart Learning Suite'}
             </span>
           </div>
         </div>
@@ -66,23 +90,36 @@ export default function Sidebar({
             return (
               <button
                 key={item.id}
-                onClick={() => setCurrentTab(item.id)}
-                className={`w-full flex items-center justify-between px-3.5 py-2.5 rounded-xl text-xs font-bold transition-all ${
+                onClick={() => {
+                  if (isTacticalMode) tacticalAudio.playTacticalBeep(isActive ? 1100 : 880);
+                  setCurrentTab(item.id);
+                }}
+                className={`w-full flex items-center justify-between px-3.5 py-2.5 rounded-xl text-xs font-bold transition-all cursor-pointer ${
                   isActive
-                    ? 'bg-accentYellow text-gray-950 shadow-xs'
-                    : 'text-gray-500 hover:text-gray-900 hover:bg-gray-50'
+                    ? isTacticalMode
+                      ? 'bg-[#22C55E] text-[#080C09] font-black shadow-[0_0_15px_rgba(34,197,94,0.5)] font-mono'
+                      : 'bg-accentYellow text-gray-950 shadow-xs'
+                    : isTacticalMode
+                      ? 'text-[#86EFAC] hover:text-[#00FF85] hover:bg-[#121F17] font-mono'
+                      : 'text-gray-500 hover:text-gray-900 hover:bg-gray-50'
                 }`}
               >
                 <div className="flex items-center gap-3">
-                  <Icon className={`w-4 h-4 ${isActive ? 'text-gray-950' : 'text-gray-400'}`} />
+                  <Icon className={`w-4 h-4 ${
+                    isActive 
+                      ? isTacticalMode ? 'text-[#080C09]' : 'text-gray-950' 
+                      : isTacticalMode ? 'text-[#4B7052]' : 'text-gray-400'
+                  }`} />
                   <span>{item.label}</span>
                 </div>
 
                 {item.badge && (
                   <span className={`px-1.5 py-0.5 rounded-full text-[9px] font-black flex items-center justify-center ${
-                    typeof item.badge === 'string'
-                      ? 'bg-amber-400 text-gray-950 shadow-2xs'
-                      : 'w-4 h-4 bg-rose-500 text-white text-[10px]'
+                    isTacticalMode
+                      ? 'bg-[#00FF85] text-[#080C09]'
+                      : typeof item.badge === 'string'
+                        ? 'bg-amber-400 text-gray-950 shadow-2xs'
+                        : 'w-4 h-4 bg-rose-500 text-white text-[10px]'
                   }`}>
                     {item.badge}
                   </span>
@@ -92,7 +129,7 @@ export default function Sidebar({
           })}
         </nav>
 
-        {/* Moved To-Do List to Left Side */}
+        {/* To-Do List */}
         <SidebarTodoList />
       </div>
 

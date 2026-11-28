@@ -52,6 +52,23 @@ export default function App() {
   const [initialLoading, setInitialLoading] = useState(true);
   const [initialError, setInitialError] = useState(null);
 
+  // Tactical Military HUD Dark Mode State (Army / Game Vibe)
+  const [isTacticalMode, setIsTacticalMode] = useState(() => {
+    const saved = localStorage.getItem('examprep_tactical_mode');
+    return saved !== null ? saved === 'true' : true; // Default to Army Tactical Dark Mode
+  });
+
+  useEffect(() => {
+    if (isTacticalMode) {
+      document.documentElement.classList.add('dark', 'tactical-ops');
+      document.body.classList.add('tactical-ops');
+    } else {
+      document.documentElement.classList.remove('dark', 'tactical-ops');
+      document.body.classList.remove('tactical-ops');
+    }
+    localStorage.setItem('examprep_tactical_mode', String(isTacticalMode));
+  }, [isTacticalMode]);
+
   // Student Profile state loaded from localStorage with default fallback
   const [studentProfile, setStudentProfile] = useState(() => {
     const saved = safeJsonParse(localStorage.getItem('examprep_student_profile'), null);
@@ -257,7 +274,11 @@ export default function App() {
   }
 
   return (
-    <div className="h-screen w-screen overflow-hidden bg-[#F8F9FD] flex flex-row text-gray-900 font-sans">
+    <div className={`h-screen w-screen overflow-hidden flex flex-row font-sans transition-colors duration-300 ${
+      isTacticalMode 
+        ? 'bg-[#080C09] text-[#DCFCE7]' 
+        : 'bg-[#F8F9FD] text-gray-900'
+    }`}>
       {/* 1. Left Sidebar Navigation & Study To-Do List */}
       <Sidebar
         currentTab={currentTab}
@@ -268,11 +289,15 @@ export default function App() {
         studentProfile={studentProfile}
         onOpenProfile={() => setIsProfileOpen(true)}
         onLogout={handleLogout}
+        isTacticalMode={isTacticalMode}
+        onToggleTacticalMode={() => setIsTacticalMode(prev => !prev)}
       />
 
       {/* 2. Center Main View Area (Full Desktop Workspace) */}
-      <div className="flex-1 flex flex-col h-screen overflow-y-auto bg-[#F8F9FD] px-5 sm:px-7 py-5">
-        {/* Top Header with Greeting, Search Bar, Profile Avatar */}
+      <div className={`flex-1 flex flex-col h-screen overflow-y-auto px-5 sm:px-7 py-5 transition-colors duration-300 ${
+        isTacticalMode ? 'bg-[#080C09]' : 'bg-[#F8F9FD]'
+      }`}>
+        {/* Top Header with Greeting, Search Bar, Profile Avatar & Tactical Mode Switch */}
         <TopHeader
             studentName={studentProfile.name}
             studentProfile={studentProfile}
@@ -285,6 +310,8 @@ export default function App() {
             onLogout={handleLogout}
             searchQuery={searchQuery}
             setSearchQuery={setSearchQuery}
+            isTacticalMode={isTacticalMode}
+            onToggleTacticalMode={() => setIsTacticalMode(prev => !prev)}
           />
 
           {/* Active Tab View */}
@@ -300,6 +327,7 @@ export default function App() {
                 onNavigateTab={setCurrentTab}
                 onLaunchQuizForChapter={handleLaunchQuizForChapter}
                 onViewNotesForChapter={handleViewNotesForChapter}
+                isTacticalMode={isTacticalMode}
               />
             )}
 
@@ -311,6 +339,7 @@ export default function App() {
                 onLaunchQuizForChapter={handleLaunchQuizForChapter}
                 onViewNotesForChapter={handleViewNotesForChapter}
                 onNavigateTab={setCurrentTab}
+                isTacticalMode={isTacticalMode}
               />
             )}
 

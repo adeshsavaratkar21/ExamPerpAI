@@ -183,7 +183,7 @@ export default function SubjectPYQModal({
     <>
       <div className="fixed inset-0 z-40 flex items-center justify-center p-3 sm:p-5 md:p-6 bg-gray-950/60 backdrop-blur-sm animate-in fade-in duration-200">
         <div 
-          className="bg-white rounded-3xl w-full max-w-2xl shadow-2xl border border-gray-100 flex flex-col overflow-hidden text-gray-900"
+          className="bg-white rounded-3xl w-full max-w-2xl shadow-2xl border border-gray-100 flex flex-col overflow-hidden text-gray-900 tactical-card tactical-hud-bracket"
           onClick={(e) => e.stopPropagation()}
         >
           {/* Header */}
