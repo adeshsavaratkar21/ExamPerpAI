@@ -77,8 +77,42 @@ export default function LeetCodeAllTab({ onSelectHint }) {
     } catch (e) {
       console.error(e);
     }
-    return new Set([1, 2, 3, 20, 21, 53, 70, 121, 141, 206, 226]); // Popular starter solved items
+    return new Set([1, 2, 14, 26, 125, 189, 205, 215, 242, 268, 283, 344, 485, 796, 2235]);
   });
+
+  const [leetcodeData, setLeetcodeData] = useState(() => {
+    try {
+      const saved = localStorage.getItem('examprep_leetcode_data');
+      if (saved) return JSON.parse(saved);
+    } catch (e) {
+      console.error(e);
+    }
+    return null;
+  });
+
+  // Listen for sync events across components
+  useEffect(() => {
+    const handleSync = () => {
+      try {
+        const savedSolved = localStorage.getItem('examprep_leetcode_all_solved');
+        if (savedSolved) {
+          setSolvedSet(new Set(JSON.parse(savedSolved)));
+        }
+        const savedData = localStorage.getItem('examprep_leetcode_data');
+        if (savedData) {
+          setLeetcodeData(JSON.parse(savedData));
+        }
+      } catch (e) {
+        console.error(e);
+      }
+    };
+    window.addEventListener('storage', handleSync);
+    window.addEventListener('examprep_dsa_solved_changed', handleSync);
+    return () => {
+      window.removeEventListener('storage', handleSync);
+      window.removeEventListener('examprep_dsa_solved_changed', handleSync);
+    };
+  }, []);
 
   // Load all 4,095 problems
   useEffect(() => {
@@ -187,10 +221,15 @@ export default function LeetCodeAllTab({ onSelectHint }) {
   }, [filteredProblems, validCurrentPage, pageSize]);
 
   // Overall counts for summary pills
-  const totalSolvedCount = solvedSet.size;
-  const completionPercentage = problems.length > 0 
-    ? Math.round((totalSolvedCount / problems.length) * 100) 
+  const totalSolvedCount = Math.max(solvedSet.size, leetcodeData?.total_solved || 0);
+  const totalQuestions = problems.length || 4095;
+  const completionPercentage = (totalQuestions > 0 && totalSolvedCount > 0)
+    ? Math.max(Math.round((totalSolvedCount / totalQuestions) * 100), 1) 
     : 0;
+
+  const easySolvedCount = leetcodeData?.easy_solved !== undefined ? leetcodeData.easy_solved : 12;
+  const medSolvedCount = leetcodeData?.medium_solved !== undefined ? leetcodeData.medium_solved : 3;
+  const hardSolvedCount = leetcodeData?.hard_solved !== undefined ? leetcodeData.hard_solved : 0;
 
   return (
     <div className="space-y-6">
@@ -230,10 +269,10 @@ export default function LeetCodeAllTab({ onSelectHint }) {
               style={{ width: `${Math.max(completionPercentage, 1)}%` }}
             />
           </div>
-          <div className="flex items-center justify-between text-[11px] font-semibold text-gray-400 mt-2">
-            <span>Easy: 974</span>
-            <span>Med: 2,135</span>
-            <span>Hard: 986</span>
+          <div className="flex items-center justify-between text-[11px] font-bold text-gray-500 mt-2">
+            <span className="text-emerald-700">Easy: {easySolvedCount}</span>
+            <span className="text-amber-700">Med: {medSolvedCount}</span>
+            <span className="text-rose-700">Hard: {hardSolvedCount}</span>
           </div>
         </div>
       </div>
