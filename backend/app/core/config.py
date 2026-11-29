@@ -34,6 +34,7 @@ class Settings(BaseSettings):
 
     # CORS Configuration
     CORS_ORIGINS: Union[str, List[str]] = [
+        "https://examperpai.vercel.app",
         "http://localhost:5173",
         "http://127.0.0.1:5173",
         "http://localhost:3000",
@@ -56,11 +57,25 @@ class Settings(BaseSettings):
     @field_validator("CORS_ORIGINS", mode="before")
     @classmethod
     def assemble_cors_origins(cls, v: Union[str, List[str]]) -> List[str]:
+        default_origins = [
+            "https://examperpai.vercel.app",
+            "http://localhost:5173",
+            "http://127.0.0.1:5173",
+            "http://localhost:3000",
+        ]
         if isinstance(v, str) and not v.startswith("["):
-            return [i.strip() for i in v.split(",") if i.strip()]
+            parsed = [i.strip() for i in v.split(",") if i.strip()]
+            for d in default_origins:
+                if d not in parsed:
+                    parsed.append(d)
+            return parsed
         elif isinstance(v, list):
-            return v
-        return ["http://localhost:5173", "http://127.0.0.1:5173", "http://localhost:3000"]
+            res = list(v)
+            for d in default_origins:
+                if d not in res:
+                    res.append(d)
+            return res
+        return default_origins
 
     model_config = SettingsConfigDict(
         env_file=(os.path.join(BACKEND_DIR, ".env"), ".env"),

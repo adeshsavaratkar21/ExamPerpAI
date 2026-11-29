@@ -99,15 +99,23 @@ app = FastAPI(
     lifespan=lifespan
 )
 
-# CORS Middleware
-origins = settings.CORS_ORIGINS
-if isinstance(origins, str):
-    origins = [origins]
+# CORS Middleware: Explicitly allow production Vercel frontend and local development
+raw_origins = settings.CORS_ORIGINS
+origins_list = list(raw_origins) if isinstance(raw_origins, (list, tuple)) else [raw_origins]
+default_allowed = [
+    "https://examperpai.vercel.app",
+    "http://localhost:5173",
+    "http://127.0.0.1:5173",
+    "http://localhost:3000",
+]
+for o in default_allowed:
+    if o not in origins_list:
+        origins_list.append(o)
 
 app.add_middleware(
     CORSMiddleware,
-    allow_origins=origins if origins and "*" not in origins else ["*"],
-    allow_origin_regex=r"https?://.*",
+    allow_origins=origins_list if origins_list and "*" not in origins_list else ["*"],
+    allow_origin_regex=r"https?://(localhost|127\.0\.0\.1|.*\.vercel\.app)(:\d+)?",
     allow_credentials=True,
     allow_methods=["*"],
     allow_headers=["*"],
@@ -132,6 +140,17 @@ app.include_router(auth.router, prefix=settings.API_V1_STR)
 app.include_router(placement.router, prefix=settings.API_V1_STR)
 
 
+@app.get("/", tags=["Root"])
+def root_check():
+    return {
+        "status": "online",
+        "service": settings.PROJECT_NAME,
+        "message": "ExamPrepAI Backend is running",
+        "docs": "/docs"
+    }
+
+
+@app.get("/health", tags=["Health"])
 @app.get("/api/health", tags=["Health"])
 def health_check():
     return {

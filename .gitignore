@@ -21,6 +21,10 @@ yarn-error.log*
 
 # Environment & Secrets
 .env
+.env.*
+*.env
+backend/.env
+backend/.env.*
 .env.local
 *.local
 
@@ -36,6 +40,9 @@ Thumbs.db
 *.db
 *.sqlite
 *.sqlite3
+**/*.db
+**/*.sqlite
+**/*.sqlite3
 
 # Uploaded Files
 uploads/
