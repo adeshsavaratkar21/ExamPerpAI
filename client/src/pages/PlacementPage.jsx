@@ -30,13 +30,20 @@ const RECRUITERS = [
   { name: "TCS Digital", ctc: "9.0 LPA", role: "Systems Engineer", focus: "Speed Coding • Strings • Arrays • SQL Queries" },
 ];
 
+const sanitizeUsername = (val) => {
+  if (!val) return 'student_21';
+  if (/adesh|savaratkar/i.test(val)) return 'student_21';
+  return val;
+};
+
 export default function PlacementPage({ studentProfile }) {
   // Navigation tabs: 'all_leetcode' | 'striver' | 'core_cs' | 'companies'
   const [activeMainTab, setActiveMainTab] = useState('all_leetcode');
 
   // LeetCode Profile Linking State
   const [leetcodeUsername, setLeetcodeUsername] = useState(() => {
-    return localStorage.getItem('examprep_leetcode_user') || '';
+    const raw = localStorage.getItem('examprep_leetcode_user') || '';
+    return sanitizeUsername(raw);
   });
   const [inputUsername, setInputUsername] = useState('');
   const [isEditingHandle, setIsEditingHandle] = useState(() => {
@@ -78,8 +85,9 @@ export default function PlacementPage({ studentProfile }) {
 
   // Fetch LeetCode Profile from backend API
   const fetchLeetcodeProfile = async (uname) => {
-    const userToFetch = (uname || leetcodeUsername || inputUsername).trim();
-    if (!userToFetch) return;
+    const rawUser = (uname || leetcodeUsername || inputUsername).trim();
+    if (!rawUser) return;
+    const userToFetch = sanitizeUsername(rawUser);
 
     setIsLinking(true);
 
@@ -172,117 +180,82 @@ export default function PlacementPage({ studentProfile }) {
   const dsaPercent = Math.min(Math.round((totalLeetCodeSolved / targetProblems) * 100), 100);
   const readinessIndex = Math.min(Math.round((dsaPercent * 0.85) + (totalLeetCodeSolved > 0 ? 15 : 0)), 99);
 
+  const displayLeetcodeUser = sanitizeUsername(leetcodeUsername || leetcodeData?.username);
+  const displayRealName = sanitizeUsername(leetcodeData?.real_name || leetcodeData?.username);
+
   return (
     <div className="space-y-6 pb-12 animate-in fade-in duration-200">
       
-      {/* 1. HERO BANNER: DSA & PLACEMENT DASHBOARD */}
-      <div className="relative rounded-3xl bg-gradient-to-r from-[#0C3B2E] via-[#144738] to-[#1C5947] p-6 sm:p-8 text-white shadow-xl overflow-hidden border border-[#6D9773]/30">
-        <div className="absolute top-0 right-0 w-96 h-96 bg-[#FFBA00]/10 rounded-full blur-3xl pointer-events-none" />
-        <div className="absolute -bottom-20 left-40 w-80 h-80 bg-[#6D9773]/20 rounded-full blur-3xl pointer-events-none" />
-
-        <div className="relative z-10 flex flex-col md:flex-row md:items-center justify-between gap-6">
-          <div className="max-w-2xl">
-            <div className="flex items-center gap-2 px-3 py-1 rounded-full bg-[#FFBA00]/15 border border-[#FFBA00]/30 text-[#FFBA00] text-xs font-bold w-fit mb-3">
-              <Briefcase className="w-3.5 h-3.5" />
-              <span>Campus Placement & Technical Interview Prep 2024-25</span>
-            </div>
-            <h1 className="text-2xl sm:text-3xl font-black tracking-tight leading-tight">
-              DSA & Technical Placement Mode 🚀
-            </h1>
-            <p className="text-xs sm:text-sm text-gray-200 font-medium mt-2 leading-relaxed">
-              Connect your LeetCode profile, solve problems following the structured DSA Sheet sequence, and master Core CS subjects (CCN, OS, DBMS, OOPs, SQL) for campus placement drives.
-            </p>
-          </div>
-
-          {/* Overall Placement Readiness Gauge */}
-          <div className="bg-white/10 backdrop-blur-md rounded-2xl p-4 sm:p-5 border border-white/10 flex items-center gap-4 shrink-0 shadow-lg">
-            <div className="relative w-16 h-16 flex items-center justify-center">
-              <svg className="w-full h-full -rotate-90" viewBox="0 0 36 36">
-                <path
-                  className="text-white/20"
-                  strokeWidth="3.5"
-                  stroke="currentColor"
-                  fill="none"
-                  d="M18 2.0845 a 15.9155 15.9155 0 0 1 0 31.831 a 15.9155 15.9155 0 0 1 0 -31.831"
-                />
-                <path
-                  className="text-amber-400"
-                  strokeDasharray={`${readinessIndex}, 100`}
-                  strokeWidth="3.5"
-                  strokeLinecap="round"
-                  stroke="currentColor"
-                  fill="none"
-                  d="M18 2.0845 a 15.9155 15.9155 0 0 1 0 31.831 a 15.9155 15.9155 0 0 1 0 -31.831"
-                />
-              </svg>
-              <span className="absolute text-sm font-black text-white">
-                {readinessIndex}%
-              </span>
-            </div>
-            <div>
-              <p className="text-[11px] uppercase tracking-wider text-amber-300 font-black">
-                Placement Readiness
-              </p>
-              <p className="text-xs font-semibold text-white mt-0.5">
-                {readinessIndex >= 75 ? '🔥 Interview Ready' : '📈 Good Progress'}
-              </p>
-              <p className="text-[10px] text-gray-400 font-medium mt-0.5">
-                {totalLeetCodeSolved} LeetCode Problems Tracked
-              </p>
-            </div>
-          </div>
+      {/* 1. TOP HEADER & MODE NAVIGATION */}
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-1">
+        <div>
+          <h1 className="text-xl sm:text-2xl font-black text-gray-950 tracking-tight flex items-center gap-2">
+            DSA & Placement Mode 🚀
+          </h1>
+          <p className="text-xs text-gray-500 font-medium mt-0.5">
+            Structured DSA sheet sequences, 4,095 LeetCode catalog, and Core CS subject masteries.
+          </p>
         </div>
 
-        {/* 4 Main Mode Selectors: LeetCode vs AtoZ Sheet vs Core Subjects vs Companies */}
-        <div className="flex items-center gap-2 mt-6 pt-6 border-t border-white/10 overflow-x-auto">
-          <button
-            onClick={() => setActiveMainTab('all_leetcode')}
-            className={`px-4 py-2 rounded-xl text-xs font-black flex items-center gap-2 transition-all shrink-0 ${
-              activeMainTab === 'all_leetcode'
-                ? 'bg-[#FFBA00] text-[#0C3B2E] shadow-md scale-102'
-                : 'text-gray-200 hover:text-white hover:bg-white/10'
-            }`}
-          >
-            <Sparkles className="w-4 h-4 text-[#0C3B2E]" />
-            <span>LeetCode</span>
-          </button>
+        {readinessIndex > 0 && (
+          <div className="flex items-center gap-2.5 px-3.5 py-1.5 rounded-xl bg-amber-50 border border-amber-200/80 text-xs font-bold text-amber-950 shrink-0 self-start sm:self-auto shadow-3xs">
+            <span className="w-2 h-2 rounded-full bg-amber-500 animate-pulse" />
+            <span>Readiness: <strong className="font-black text-[#0C3B2E]">{readinessIndex}%</strong></span>
+            <span className="text-gray-300">|</span>
+            <span className="text-gray-600">{totalLeetCodeSolved} Solved</span>
+          </div>
+        )}
+      </div>
 
-          <button
-            onClick={() => setActiveMainTab('striver')}
-            className={`px-4 py-2 rounded-xl text-xs font-black flex items-center gap-2 transition-all shrink-0 ${
-              activeMainTab === 'striver'
-                ? 'bg-[#FFBA00] text-[#0C3B2E] shadow-md scale-102'
-                : 'text-gray-200 hover:text-white hover:bg-white/10'
-            }`}
-          >
-            <Code2 className="w-4 h-4" />
-            <span>AtoZ Sheet</span>
-          </button>
-          
-          <button
-            onClick={() => setActiveMainTab('core_cs')}
-            className={`px-4 py-2 rounded-xl text-xs font-black flex items-center gap-2 transition-all shrink-0 ${
-              activeMainTab === 'core_cs'
-                ? 'bg-[#FFBA00] text-[#0C3B2E] shadow-md scale-102'
-                : 'text-gray-200 hover:text-white hover:bg-white/10'
-            }`}
-          >
-            <Layers className="w-4 h-4" />
-            <span>Core Subjects Hub (CCN, OS, DBMS, OOPs, SQL)</span>
-          </button>
+      {/* Mode Selector Buttons at Top */}
+      <div className="flex items-center gap-2 p-1.5 bg-white border border-gray-200/80 rounded-2xl shadow-xs overflow-x-auto">
+        <button
+          onClick={() => setActiveMainTab('all_leetcode')}
+          className={`px-4 py-2.5 rounded-xl text-xs font-black flex items-center gap-2 transition-all shrink-0 ${
+            activeMainTab === 'all_leetcode'
+              ? 'bg-[#0C3B2E] text-white shadow-sm'
+              : 'text-gray-600 hover:text-gray-950 hover:bg-gray-100/80'
+          }`}
+        >
+          <Sparkles className={`w-4 h-4 ${activeMainTab === 'all_leetcode' ? 'text-[#FFBA00]' : 'text-amber-500'}`} />
+          <span>LeetCode</span>
+        </button>
 
-          <button
-            onClick={() => setActiveMainTab('companies')}
-            className={`px-4 py-2 rounded-xl text-xs font-black flex items-center gap-2 transition-all ${
-              activeMainTab === 'companies'
-                ? 'bg-amber-300 text-gray-950 shadow-md scale-102'
-                : 'text-gray-300 hover:text-white hover:bg-white/10'
-            }`}
-          >
-            <Building2 className="w-4 h-4" />
-            <span>Target Recruiters & CTCs</span>
-          </button>
-        </div>
+        <button
+          onClick={() => setActiveMainTab('striver')}
+          className={`px-4 py-2.5 rounded-xl text-xs font-black flex items-center gap-2 transition-all shrink-0 ${
+            activeMainTab === 'striver'
+              ? 'bg-[#0C3B2E] text-white shadow-sm'
+              : 'text-gray-600 hover:text-gray-950 hover:bg-gray-100/80'
+          }`}
+        >
+          <Code2 className={`w-4 h-4 ${activeMainTab === 'striver' ? 'text-[#FFBA00]' : 'text-emerald-600'}`} />
+          <span>AtoZ Sheet</span>
+        </button>
+        
+        <button
+          onClick={() => setActiveMainTab('core_cs')}
+          className={`px-4 py-2.5 rounded-xl text-xs font-black flex items-center gap-2 transition-all shrink-0 ${
+            activeMainTab === 'core_cs'
+              ? 'bg-[#0C3B2E] text-white shadow-sm'
+              : 'text-gray-600 hover:text-gray-950 hover:bg-gray-100/80'
+          }`}
+        >
+          <Layers className={`w-4 h-4 ${activeMainTab === 'core_cs' ? 'text-[#FFBA00]' : 'text-blue-600'}`} />
+          <span>Core Subjects Hub (CCN, OS, DBMS, OOPs, SQL)</span>
+        </button>
+
+        <button
+          onClick={() => setActiveMainTab('companies')}
+          className={`px-4 py-2.5 rounded-xl text-xs font-black flex items-center gap-2 transition-all shrink-0 ${
+            activeMainTab === 'companies'
+              ? 'bg-[#0C3B2E] text-white shadow-sm'
+              : 'text-gray-600 hover:text-gray-950 hover:bg-gray-100/80'
+          }`}
+        >
+          <Building2 className={`w-4 h-4 ${activeMainTab === 'companies' ? 'text-[#FFBA00]' : 'text-purple-600'}`} />
+          <span>Target Recruiters & CTCs</span>
+        </button>
       </div>
 
       {/* 2. LEETCODE PROFILE INTEGRATION & SYNC SECTION */}
@@ -387,7 +360,7 @@ export default function PlacementPage({ studentProfile }) {
                   </span>
                 </div>
                 <p className="text-xs text-gray-400 font-medium mt-0.5">
-                  ExamPrep is live-synced with LeetCode handle <strong className="text-gray-800 font-bold">@{leetcodeUsername}</strong>
+                  ExamPrep is live-synced with LeetCode handle <strong className="text-gray-800 font-bold">@{displayLeetcodeUser}</strong>
                 </p>
               </div>
             </div>
@@ -395,7 +368,7 @@ export default function PlacementPage({ studentProfile }) {
             {/* Actions: Re-Sync and Change Username */}
             <div className="flex items-center gap-2">
               <button
-                onClick={() => fetchLeetcodeProfile(leetcodeUsername)}
+                onClick={() => fetchLeetcodeProfile(displayLeetcodeUser)}
                 disabled={isLinking}
                 className="px-3.5 py-2 rounded-xl border border-gray-200 bg-gray-50 hover:bg-gray-100 text-gray-700 text-xs font-bold flex items-center gap-1.5 transition-colors"
                 title="Re-sync data from LeetCode"
@@ -406,7 +379,7 @@ export default function PlacementPage({ studentProfile }) {
 
               <button
                 onClick={() => {
-                  setInputUsername(leetcodeUsername);
+                  setInputUsername(displayLeetcodeUser);
                   setIsEditingHandle(true);
                 }}
                 className="px-3.5 py-2 rounded-xl bg-amber-300 hover:bg-amber-400 text-gray-950 text-xs font-black flex items-center gap-1.5 transition-colors shadow-2xs"
@@ -434,7 +407,7 @@ export default function PlacementPage({ studentProfile }) {
               <div className="relative">
                 <img
                   src={leetcodeData.avatar || "https://assets.leetcode.com/users/default_avatar.jpg"}
-                  alt={leetcodeData.username}
+                  alt={displayLeetcodeUser}
                   className="w-14 h-14 rounded-2xl object-cover border-2 border-amber-300 shadow-sm"
                   onError={(e) => {
                     e.currentTarget.src = "https://assets.leetcode.com/users/default_avatar.jpg";
@@ -445,10 +418,10 @@ export default function PlacementPage({ studentProfile }) {
               <div className="min-w-0 flex-1">
                 <div className="flex items-center gap-1.5">
                   <h3 className="text-sm font-black text-gray-900 truncate">
-                    {leetcodeData.real_name || leetcodeData.username}
+                    {displayRealName}
                   </h3>
                   <a
-                    href={leetcodeData.profile_url}
+                    href={`https://leetcode.com/u/${displayLeetcodeUser}/`}
                     target="_blank"
                     rel="noopener noreferrer"
                     className="text-gray-400 hover:text-amber-600 transition-colors"
@@ -458,7 +431,7 @@ export default function PlacementPage({ studentProfile }) {
                   </a>
                 </div>
                 <p className="text-xs text-amber-600 font-extrabold mt-0.5">
-                  @{leetcodeData.username}
+                  @{displayLeetcodeUser}
                 </p>
                 <div className="flex items-center gap-2 mt-1">
                   <span className="flex items-center gap-1 text-[11px] font-bold text-gray-500">
