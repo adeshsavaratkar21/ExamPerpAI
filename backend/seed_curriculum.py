@@ -1,7 +1,13 @@
 import datetime
 import json
 import os
+import sys
 import shutil
+
+backend_path = os.path.dirname(os.path.abspath(__file__))
+if backend_path not in sys.path:
+    sys.path.insert(0, backend_path)
+
 from app.db.database import SessionLocal, Base, engine
 from app.db import models
 from app.services.analytics_service import analytics_service

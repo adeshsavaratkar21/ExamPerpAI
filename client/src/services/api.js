@@ -10,7 +10,50 @@ const client = axios.create({
   },
 });
 
+// Request interceptor to automatically attach JWT / Clerk auth tokens
+client.interceptors.request.use(async (config) => {
+  try {
+    let token = null;
+
+    // 1. Check Clerk session on window if Clerk auth is active
+    if (typeof window !== 'undefined' && window.Clerk?.session?.getToken) {
+      try {
+        token = await window.Clerk.session.getToken();
+      } catch (e) {
+        // Fall through to storage token
+      }
+    }
+
+    // 2. Fall back to local storage tokens
+    if (!token && typeof localStorage !== 'undefined') {
+      token = localStorage.getItem('token') || 
+              localStorage.getItem('clerk-db-jwt') || 
+              localStorage.getItem('examprep_auth_token') ||
+              localStorage.getItem('auth_token');
+    }
+
+    if (token && !config.headers.Authorization) {
+      config.headers.Authorization = `Bearer ${token}`;
+    }
+  } catch (err) {
+    console.warn('API auth interceptor notice:', err);
+  }
+  return config;
+}, (error) => {
+  return Promise.reject(error);
+});
+
 export const api = {
+  // Authentication & Token Management
+  setAuthToken: (token) => {
+    if (token) {
+      client.defaults.headers.common['Authorization'] = `Bearer ${token}`;
+      localStorage.setItem('examprep_auth_token', token);
+    } else {
+      delete client.defaults.headers.common['Authorization'];
+      localStorage.removeItem('examprep_auth_token');
+    }
+  },
   // Health & Settings
   checkHealth: () => client.get('/health'),
   getApiStatus: () => client.get('/settings/status'),
