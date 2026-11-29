@@ -157,20 +157,20 @@ export default function RightRail({
   const noExamSubjects = [...unscheduledFromExams, ...additionalCurriculumSubjects];
 
   return (
-    <aside className="w-80 bg-white border-l border-softBorder/80 p-4 flex flex-col gap-4 shrink-0 h-screen sticky top-0 overflow-y-auto scrollbar-thin">
+    <aside className="w-80 bg-white border-l border-[#6D9773]/20 p-4 flex flex-col gap-4 shrink-0 h-screen sticky top-0 overflow-y-auto scrollbar-thin">
       {/* Header: Academic Schedule & Edit Dates Button */}
       <div className="flex items-center justify-between pb-2.5 border-b border-gray-100 shrink-0">
         <div>
-          <h3 className="font-extrabold text-gray-900 text-xs tracking-tight flex items-center gap-1.5">
+          <h3 className="font-extrabold text-[#0C3B2E] text-xs tracking-tight flex items-center gap-1.5">
             <span>📅</span>
             Academic Schedule
           </h3>
-          <p className="text-[10px] text-gray-400 font-medium">Semester 5 • Exam Countdown</p>
+          <p className="text-[10px] text-gray-500 font-medium">Semester 5 • Exam Countdown</p>
         </div>
         <button 
           onClick={() => setIsEditModalOpen(true)}
           title="Edit Upcoming Exam Dates & Times"
-          className="flex items-center gap-1 px-2 py-1 rounded-lg bg-gray-50 hover:bg-accentYellow text-gray-600 hover:text-gray-950 font-bold text-[10px] transition-colors border border-gray-200/80 cursor-pointer"
+          className="flex items-center gap-1 px-2 py-1 rounded-lg bg-[#F4F7F5] hover:bg-[#FFBA00] text-[#0C3B2E] hover:text-[#0C3B2E] font-bold text-[10px] transition-colors border border-[#6D9773]/20 cursor-pointer"
         >
           <Edit3 className="w-3 h-3" />
           <span>Edit Dates</span>
@@ -178,10 +178,10 @@ export default function RightRail({
       </div>
 
       {/* Mini Calendar Widget (Fixed to Current Date) */}
-      <div className="bg-[#F8F9FC] rounded-2xl p-2.5 border border-gray-100 shrink-0 select-none">
+      <div className="bg-[#F8FAF9] rounded-2xl p-2.5 border border-[#6D9773]/20 shrink-0 select-none">
         <div className="flex items-center justify-between mb-2 px-1">
-          <span className="font-extrabold text-[11px] text-gray-800">{currentMonthYear}</span>
-          <span className="text-[10px] font-bold text-amber-700 bg-amber-50 px-2 py-0.5 rounded-full border border-amber-200/80">
+          <span className="font-extrabold text-[11px] text-[#0C3B2E]">{currentMonthYear}</span>
+          <span className="text-[10px] font-bold text-[#835732] bg-[#FAF6F0] px-2 py-0.5 rounded-full border border-[#BB8A52]/30">
             Today: {todayFormatted}
           </span>
         </div>
@@ -194,18 +194,18 @@ export default function RightRail({
                 className="flex flex-col items-center gap-0.5 py-0.5"
                 title={item.isToday ? 'Today (Fixed)' : undefined}
               >
-                <span className={`text-[9px] font-semibold ${item.isToday ? 'text-gray-900 font-black' : 'text-gray-400'}`}>
+                <span className={`text-[9px] font-semibold ${item.isToday ? 'text-[#0C3B2E] font-black' : 'text-gray-400'}`}>
                   {item.day}
                 </span>
                 <div className={`w-6 h-6 rounded-lg flex flex-col items-center justify-center text-[11px] font-extrabold transition-all ${
                   item.isToday 
-                    ? 'bg-gray-950 text-white shadow-xs ring-2 ring-amber-400' 
+                    ? 'bg-[#0C3B2E] text-white shadow-xs ring-2 ring-[#FFBA00]' 
                     : 'text-gray-700'
                 }`}>
                   <span>{item.date}</span>
                 </div>
                 {item.isToday && (
-                  <span className="w-1 h-1 rounded-full bg-amber-500 mt-0.5" />
+                  <span className="w-1 h-1 rounded-full bg-[#FFBA00] mt-0.5" />
                 )}
               </div>
             );

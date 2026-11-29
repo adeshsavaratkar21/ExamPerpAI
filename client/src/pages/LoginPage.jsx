@@ -138,40 +138,40 @@ export default function LoginPage({ onLogin }) {
   };
 
   return (
-    <div className="min-h-screen w-full bg-[#0F111A] flex items-center justify-center p-4 sm:p-6 font-sans selection:bg-amber-300 selection:text-gray-950 relative overflow-hidden">
+    <div className="min-h-screen w-full bg-white flex items-center justify-center p-4 sm:p-6 font-sans relative overflow-hidden">
       {/* Decorative ambient background glows */}
-      <div className="absolute -top-40 -left-40 w-96 h-96 bg-amber-400/10 rounded-full blur-3xl pointer-events-none" />
-      <div className="absolute -bottom-40 -right-40 w-96 h-96 bg-indigo-500/10 rounded-full blur-3xl pointer-events-none" />
-      <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[600px] h-[600px] bg-gradient-to-tr from-amber-500/5 via-indigo-500/5 to-transparent rounded-full blur-3xl pointer-events-none" />
+      <div className="absolute -top-40 -left-40 w-96 h-96 bg-[#6D9773]/15 rounded-full blur-3xl pointer-events-none" />
+      <div className="absolute -bottom-40 -right-40 w-96 h-96 bg-[#0C3B2E]/10 rounded-full blur-3xl pointer-events-none" />
+      <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[600px] h-[600px] bg-gradient-to-tr from-[#FFBA00]/10 via-[#6D9773]/10 to-transparent rounded-full blur-3xl pointer-events-none" />
 
       {/* Small Size Centered Authentication Popup Card */}
-      <div className="w-full max-w-md bg-white rounded-3xl shadow-2xl p-6 sm:p-8 border border-gray-100/90 relative z-10 animate-in fade-in zoom-in-95 duration-200">
+      <div className="w-full max-w-md bg-white rounded-3xl shadow-2xl p-6 sm:p-8 border border-[#6D9773]/25 relative z-10 animate-in fade-in zoom-in-95 duration-200">
         
         {/* Top Brand Identity & Mode Switch */}
         <div className="flex items-center justify-between mb-6">
           <div className="flex items-center gap-2.5">
-            <div className="w-9 h-9 rounded-2xl bg-amber-300 flex items-center justify-center font-black text-gray-950 text-lg shadow-sm">
+            <div className="w-9 h-9 rounded-2xl bg-[#FFBA00] flex items-center justify-center font-black text-[#0C3B2E] text-lg shadow-sm">
               ⚡
             </div>
             <div>
-              <span className="font-extrabold text-base tracking-tight text-gray-900 block leading-tight">
+              <span className="font-extrabold text-base tracking-tight text-[#0C3B2E] block leading-tight">
                 ExamPrepAi
               </span>
-              <span className="text-[10px] font-bold uppercase tracking-wider text-gray-400">
+              <span className="text-[10px] font-bold uppercase tracking-wider text-[#6D9773]">
                 Smart Study Suite
               </span>
             </div>
           </div>
 
           {/* Mode Toggle Pills */}
-          <div className="bg-gray-100 p-1 rounded-2xl flex items-center gap-1 border border-gray-200/80">
+          <div className="bg-[#F4F7F5] p-1 rounded-2xl flex items-center gap-1 border border-[#6D9773]/20">
             <button
               type="button"
               onClick={() => { setMode('login'); setErrorMessage(''); }}
               className={`px-3 py-1.5 rounded-xl text-xs font-bold transition-all ${
                 mode === 'login'
-                  ? 'bg-white text-gray-950 shadow-xs'
-                  : 'text-gray-500 hover:text-gray-900'
+                  ? 'bg-[#0C3B2E] text-white shadow-xs'
+                  : 'text-gray-600 hover:text-[#0C3B2E]'
               }`}
             >
               Sign In
@@ -181,8 +181,8 @@ export default function LoginPage({ onLogin }) {
               onClick={() => { setMode('register'); setErrorMessage(''); }}
               className={`px-3 py-1.5 rounded-xl text-xs font-bold transition-all ${
                 mode === 'register'
-                  ? 'bg-white text-gray-950 shadow-xs'
-                  : 'text-gray-500 hover:text-gray-900'
+                  ? 'bg-[#0C3B2E] text-white shadow-xs'
+                  : 'text-gray-600 hover:text-[#0C3B2E]'
               }`}
             >
               Register
@@ -192,7 +192,7 @@ export default function LoginPage({ onLogin }) {
 
         {/* Headline */}
         <div className="mb-5">
-          <h1 className="text-xl sm:text-2xl font-black text-gray-900 tracking-tight">
+          <h1 className="text-xl sm:text-2xl font-black text-[#0C3B2E] tracking-tight">
             {mode === 'login' ? 'Welcome Back!' : 'Create Student Account'}
           </h1>
           <p className="text-xs text-gray-500 font-medium mt-1">
@@ -203,14 +203,14 @@ export default function LoginPage({ onLogin }) {
         </div>
 
         {/* Quick Demo Login Pill for effortless testing */}
-        <div className="mb-5 p-3 rounded-2xl bg-amber-50/80 border border-amber-200/80 flex items-center justify-between gap-3">
+        <div className="mb-5 p-3 rounded-2xl bg-[#FAF6F0] border border-[#BB8A52]/30 flex items-center justify-between gap-3">
           <div className="flex items-center gap-2.5">
-            <Zap className="w-4 h-4 text-amber-600 shrink-0" />
+            <Zap className="w-4 h-4 text-[#BB8A52] shrink-0" />
             <div>
-              <p className="text-xs font-extrabold text-amber-950 leading-tight">
+              <p className="text-xs font-extrabold text-[#0C3B2E] leading-tight">
                 Quick Evaluator Access
               </p>
-              <p className="text-[11px] text-amber-700 font-medium">
+              <p className="text-[11px] text-[#835732] font-medium">
                 Auto-fill demo credentials with 1 click
               </p>
             </div>
@@ -218,7 +218,7 @@ export default function LoginPage({ onLogin }) {
           <button
             type="button"
             onClick={handleQuickDemoLogin}
-            className="px-3 py-1.5 bg-amber-300 hover:bg-amber-400 text-gray-950 text-xs font-black rounded-xl shadow-2xs transition-colors shrink-0 cursor-pointer"
+            className="px-3 py-1.5 bg-[#FFBA00] hover:bg-[#E5A700] text-[#0C3B2E] text-xs font-black rounded-xl shadow-2xs transition-colors shrink-0 cursor-pointer"
           >
             Auto Fill
           </button>
@@ -376,7 +376,7 @@ export default function LoginPage({ onLogin }) {
           <button
             type="submit"
             disabled={isLoading}
-            className="w-full mt-2 py-3 px-6 rounded-2xl bg-gray-950 hover:bg-gray-900 text-white font-extrabold text-xs sm:text-sm shadow-md hover:shadow-lg transition-all flex items-center justify-center gap-2 disabled:opacity-70 group cursor-pointer"
+            className="w-full mt-2 py-3 px-6 rounded-2xl bg-[#0C3B2E] hover:bg-[#144738] text-white font-extrabold text-xs sm:text-sm shadow-md hover:shadow-lg transition-all flex items-center justify-center gap-2 disabled:opacity-70 group cursor-pointer"
           >
             {isLoading ? (
               <div className="flex items-center gap-2">
@@ -388,7 +388,7 @@ export default function LoginPage({ onLogin }) {
                 <span>
                   {mode === 'login' ? 'Sign In to Workspace' : 'Create Student Account'}
                 </span>
-                <ArrowRight className="w-4 h-4 text-amber-300 group-hover:translate-x-1 transition-transform" />
+                <ArrowRight className="w-4 h-4 text-[#FFBA00] group-hover:translate-x-1 transition-transform" />
               </>
             )}
           </button>

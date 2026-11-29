@@ -56,18 +56,18 @@ export default function NotesPage({
   return (
     <div className="space-y-5">
       {/* Header + chapter selector */}
-      <div className="student-card p-6">
+      <div className="student-card p-6 border border-[#6D9773]/20">
         <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 mb-5 pb-4 border-b border-gray-100">
           <div>
-            <h2 className="text-xl font-extrabold text-gray-900 tracking-tight flex items-center gap-2">
-              <BookOpen className="w-5 h-5 text-gray-900" />
+            <h2 className="text-xl font-extrabold text-[#0C3B2E] tracking-tight flex items-center gap-2">
+              <BookOpen className="w-5 h-5 text-[#0C3B2E]" />
               Mastery &amp; Revision Suite
             </h2>
             <p className="text-xs text-gray-500 font-medium mt-1">
               Step-by-step comprehensive concept tutor grounded in textbooks and PPTs.
             </p>
           </div>
-          <span className="text-xs px-3 py-1 rounded-full bg-indigo-50 text-indigo-800 border border-indigo-200/80 font-bold">
+          <span className="text-xs px-3 py-1 rounded-full bg-[#F4F7F5] text-[#0C3B2E] border border-[#6D9773]/30 font-bold">
             Gemini AI · Single-Engine
           </span>
         </div>
@@ -84,7 +84,7 @@ export default function NotesPage({
               <select
                 value={selectedChapterId || ''}
                 onChange={(e) => setSelectedChapterId(Number(e.target.value))}
-                className="w-full bg-[#F8F9FC] border border-gray-200 rounded-xl px-3.5 py-2.5 text-xs sm:text-sm font-semibold text-gray-900 focus:outline-none focus:border-gray-400"
+                className="w-full bg-[#F8FAF9] border border-[#6D9773]/30 rounded-xl px-3.5 py-2.5 text-xs sm:text-sm font-semibold text-[#0C3B2E] focus:outline-none focus:border-[#0C3B2E]"
               >
                 {chapters.map((ch) => (
                   <option key={ch.id} value={ch.id}>
@@ -99,10 +99,10 @@ export default function NotesPage({
           {subject && (
             <button
               onClick={() => setIsBooksModalOpen(true)}
-              className="px-4 py-2.5 rounded-xl bg-amber-400 text-gray-950 font-black text-xs hover:bg-amber-300 shadow-sm transition-all hover:scale-105 active:scale-95 flex items-center gap-2 cursor-pointer self-stretch sm:self-end"
+              className="px-4 py-2.5 rounded-xl bg-[#FFBA00] text-[#0C3B2E] font-black text-xs hover:bg-[#E5A700] shadow-sm transition-all hover:scale-105 active:scale-95 flex items-center gap-2 cursor-pointer self-stretch sm:self-end"
               title="View or upload syllabus textbooks & PPT slides for this subject"
             >
-              <BookOpen className="w-4 h-4 text-gray-950" />
+              <BookOpen className="w-4 h-4 text-[#0C3B2E]" />
               <span>Book / PPT</span>
             </button>
           )}

@@ -87,16 +87,16 @@ export default function ConceptTutorTab({
         <button
           onClick={() => onGenerate(false)}
           disabled={isGenerating}
-          className="inline-flex items-center gap-2 py-3 px-8 rounded-2xl bg-gray-950 hover:bg-black text-white font-extrabold text-xs shadow-sm transition-all hover:scale-105 active:scale-95 disabled:opacity-50"
+          className="inline-flex items-center gap-2 py-3 px-8 rounded-2xl bg-[#0C3B2E] hover:bg-[#144738] text-white font-extrabold text-xs shadow-sm transition-all hover:scale-105 active:scale-95 disabled:opacity-50"
         >
           {isGenerating ? (
             <>
-              <Loader2 className="w-4 h-4 animate-spin text-amber-400" />
+              <Loader2 className="w-4 h-4 animate-spin text-[#FFBA00]" />
               Generating Full Notes from Syllabus &amp; Book/PPT...
             </>
           ) : (
             <>
-              <Sparkles className="w-4 h-4 text-amber-400" />
+              <Sparkles className="w-4 h-4 text-[#FFBA00]" />
               Generate Full Chapter Notes
             </>
           )}
@@ -109,46 +109,46 @@ export default function ConceptTutorTab({
     <div className="space-y-5 animate-in fade-in duration-300">
       {/* Module Completion Banner */}
       {isCompleted && (
-        <div className="flex items-center justify-between gap-3 px-5 py-3 rounded-2xl bg-emerald-50 border border-emerald-200 shadow-2xs">
+        <div className="flex items-center justify-between gap-3 px-5 py-3 rounded-2xl bg-[#F0F6F3] border border-[#6D9773]/30 shadow-2xs">
           <div className="flex items-center gap-2.5">
-            <CheckCircle2 className="w-5 h-5 text-emerald-600 shrink-0" />
+            <CheckCircle2 className="w-5 h-5 text-[#6D9773] shrink-0" />
             <div>
-              <span className="text-xs font-black text-emerald-900 block">
+              <span className="text-xs font-black text-[#0C3B2E] block">
                 Module Mastered &amp; Completed!
               </span>
-              <span className="text-[11px] font-semibold text-emerald-700">
+              <span className="text-[11px] font-semibold text-[#6D9773]">
                 All subtopics covered. Ready for quizzes and exams.
               </span>
             </div>
           </div>
-          <span className="px-3 py-1 rounded-full bg-emerald-100 text-emerald-800 text-[11px] font-black border border-emerald-300/80">
+          <span className="px-3 py-1 rounded-full bg-[#6D9773]/20 text-[#0C3B2E] text-[11px] font-black border border-[#6D9773]/40">
             ✓ 100% Ready
           </span>
         </div>
       )}
 
       {/* Main Document Header & Quick Actions Bar */}
-      <div className="student-card p-5 bg-white border border-gray-100 shadow-xs">
+      <div className="student-card p-5 bg-white border border-[#6D9773]/20 shadow-xs">
         <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-4 pb-4 border-b border-gray-100">
           <div className="space-y-1.5">
             <div className="flex flex-wrap items-center gap-2">
-              <span className="px-2.5 py-0.5 rounded-lg bg-gray-950 text-white font-black text-[11px] tracking-wide">
+              <span className="px-2.5 py-0.5 rounded-lg bg-[#0C3B2E] text-white font-black text-[11px] tracking-wide">
                 Comprehensive Notes
               </span>
-              <span className="px-2.5 py-0.5 rounded-lg bg-amber-50 text-amber-900 border border-amber-200 text-[11px] font-bold flex items-center gap-1">
-                <BookOpen className="w-3 h-3 text-amber-700" />
+              <span className="px-2.5 py-0.5 rounded-lg bg-[#FAF6F0] text-[#835732] border border-[#BB8A52]/40 text-[11px] font-bold flex items-center gap-1">
+                <BookOpen className="w-3 h-3 text-[#BB8A52]" />
                 Book / PPT Grounded
               </span>
-              <span className="px-2.5 py-0.5 rounded-lg bg-indigo-50 text-indigo-900 border border-indigo-200 text-[11px] font-bold">
+              <span className="px-2.5 py-0.5 rounded-lg bg-[#F4F7F5] text-[#0C3B2E] border border-[#6D9773]/30 text-[11px] font-bold">
                 Exhaustive Syllabus Coverage
               </span>
             </div>
 
-            <h2 className="text-lg sm:text-xl font-black text-gray-900 tracking-tight flex items-center gap-2">
+            <h2 className="text-lg sm:text-xl font-black text-[#0C3B2E] tracking-tight flex items-center gap-2">
               <span>{chapterName}</span>
             </h2>
             <p className="text-xs text-gray-500 font-medium">
-              Subject: <strong className="text-gray-800">{subjectName}</strong> • Full single-document academic breakdown
+              Subject: <strong className="text-[#0C3B2E]">{subjectName}</strong> • Full single-document academic breakdown
             </p>
           </div>
 
@@ -157,7 +157,7 @@ export default function ConceptTutorTab({
             {!isCompleted ? (
               <button
                 onClick={onMarkComplete}
-                className="px-4 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-black transition-all flex items-center gap-1.5 shadow-sm hover:scale-102 active:scale-98"
+                className="px-4 py-2 rounded-xl bg-[#6D9773] hover:bg-[#557B5A] text-white text-xs font-black transition-all flex items-center gap-1.5 shadow-sm hover:scale-102 active:scale-98"
                 title="Mark this module complete"
               >
                 <CheckCircle2 className="w-3.5 h-3.5" />

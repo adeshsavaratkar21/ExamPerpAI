@@ -40,18 +40,18 @@ export default function Sidebar({
   ];
 
   return (
-    <aside className="w-72 bg-white border-r border-softBorder/80 flex flex-col justify-between p-4.5 shrink-0 h-screen sticky top-0 overflow-y-auto scrollbar-thin">
+    <aside className="w-72 bg-white border-r border-[#6D9773]/20 flex flex-col justify-between p-4.5 shrink-0 h-screen sticky top-0 overflow-y-auto scrollbar-thin">
       <div className="flex flex-col min-h-0">
         {/* Brand Logo */}
         <div 
           onClick={() => setCurrentTab('dashboard')}
-          className="flex items-center gap-3.5 cursor-pointer mt-3 mb-7 px-3 py-1.5 rounded-2xl hover:bg-gray-50/80 transition-all group shrink-0"
+          className="flex items-center gap-3.5 cursor-pointer mt-3 mb-7 px-3 py-1.5 rounded-2xl hover:bg-[#F4F7F5] transition-all group shrink-0"
         >
-          <div className="w-10 h-10 rounded-2xl bg-accentYellow flex items-center justify-center font-black text-gray-950 text-xl shadow-xs group-hover:scale-105 transition-transform shrink-0">
+          <div className="w-10 h-10 rounded-2xl bg-[#FFBA00] flex items-center justify-center font-black text-[#0C3B2E] text-xl shadow-xs group-hover:scale-105 transition-transform shrink-0">
             ⚡
           </div>
           <div className="flex flex-col justify-center min-w-0">
-            <span className="font-extrabold text-base tracking-tight text-gray-900 leading-tight">
+            <span className="font-extrabold text-base tracking-tight text-[#0C3B2E] leading-tight">
               ExamPrepAi
             </span>
           </div>
@@ -69,19 +69,19 @@ export default function Sidebar({
                 onClick={() => setCurrentTab(item.id)}
                 className={`w-full flex items-center justify-between px-3.5 py-2.5 rounded-xl text-xs font-bold transition-all ${
                   isActive
-                    ? 'bg-accentYellow text-gray-950 shadow-xs'
-                    : 'text-gray-500 hover:text-gray-900 hover:bg-gray-50'
+                    ? 'bg-[#0C3B2E] text-white shadow-xs'
+                    : 'text-gray-600 hover:text-[#0C3B2E] hover:bg-[#F4F7F5]'
                 }`}
               >
                 <div className="flex items-center gap-3">
-                  <Icon className={`w-4 h-4 ${isActive ? 'text-gray-950' : 'text-gray-400'}`} />
+                  <Icon className={`w-4 h-4 ${isActive ? 'text-[#FFBA00]' : 'text-[#6D9773]'}`} />
                   <span>{item.label}</span>
                 </div>
 
                 {item.badge && (
                   <span className={`px-1.5 py-0.5 rounded-full text-[9px] font-black flex items-center justify-center ${
                     typeof item.badge === 'string'
-                      ? 'bg-amber-400 text-gray-950 shadow-2xs'
+                      ? 'bg-[#FFBA00] text-[#0C3B2E] shadow-2xs'
                       : 'w-4 h-4 bg-rose-500 text-white text-[10px]'
                   }`}>
                     {item.badge}
@@ -102,11 +102,11 @@ export default function Sidebar({
         <button
           onClick={onOpenProfile}
           title="Click to edit profile name or photo"
-          className="w-full flex items-center gap-2.5 p-2 rounded-xl hover:bg-gray-50 border border-gray-200/80 hover:border-gray-300 transition-all group text-left shadow-3xs"
+          className="w-full flex items-center gap-2.5 p-2 rounded-xl hover:bg-[#F4F7F5] border border-[#6D9773]/20 hover:border-[#6D9773]/40 transition-all group text-left shadow-3xs"
         >
           {/* Avatar with status indicator */}
           <div className="relative shrink-0">
-            <div className="w-9 h-9 rounded-full overflow-hidden border-2 border-emerald-400 p-0.5 bg-gradient-to-tr from-emerald-100 to-teal-50 flex items-center justify-center group-hover:ring-2 group-hover:ring-gray-950 transition-all">
+            <div className="w-9 h-9 rounded-full overflow-hidden border-2 border-[#6D9773] p-0.5 bg-gradient-to-tr from-[#E6ECE7] to-[#F4F7F5] flex items-center justify-center group-hover:ring-2 group-hover:ring-[#0C3B2E] transition-all">
               <img 
                 src={studentProfile?.avatar || "https://images.unsplash.com/photo-1534528741775-53994a69daeb?auto=format&fit=crop&w=200&q=80"} 
                 alt={studentProfile?.name || 'Student'} 
@@ -116,21 +116,21 @@ export default function Sidebar({
                 }}
               />
             </div>
-            <span className="absolute bottom-0 right-0 w-2.5 h-2.5 rounded-full bg-emerald-500 border-2 border-white shadow-xs" />
+            <span className="absolute bottom-0 right-0 w-2.5 h-2.5 rounded-full bg-[#6D9773] border-2 border-white shadow-xs" />
           </div>
 
           {/* Student Info */}
           <div className="min-w-0 flex-1">
-            <p className="text-xs font-extrabold text-gray-900 truncate group-hover:text-gray-950">
+            <p className="text-xs font-extrabold text-[#0C3B2E] truncate group-hover:text-[#0C3B2E]">
               {(!studentProfile?.name || /adesh|savaratkar/i.test(studentProfile.name)) ? 'Student User' : studentProfile.name}
             </p>
-            <p className="text-[10px] text-gray-400 truncate font-medium">
+            <p className="text-[10px] text-gray-500 truncate font-medium">
               {(!studentProfile?.email || /adesh|savaratkar/i.test(studentProfile.email)) ? 'student@university.edu' : studentProfile.email}
             </p>
           </div>
 
           {/* Edit Icon Indicator */}
-          <div className="w-6 h-6 rounded-lg bg-gray-100 group-hover:bg-accentYellow flex items-center justify-center text-gray-400 group-hover:text-gray-950 transition-colors shrink-0">
+          <div className="w-6 h-6 rounded-lg bg-gray-100 group-hover:bg-[#FFBA00] flex items-center justify-center text-gray-400 group-hover:text-[#0C3B2E] transition-colors shrink-0">
             <Edit3 className="w-3 h-3" />
           </div>
         </button>

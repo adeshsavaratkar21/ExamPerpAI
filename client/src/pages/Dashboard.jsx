@@ -103,15 +103,15 @@ export default function Dashboard({
   return (
     <div className="space-y-8 animate-in fade-in duration-200">
       {/* 1. Active Course Spotlight Hero Card */}
-      <section className="student-card p-6 sm:p-7 relative overflow-hidden bg-gradient-to-br from-white via-white to-amber-50/40">
+      <section className="student-card p-6 sm:p-7 relative overflow-hidden bg-white border border-[#6D9773]/20">
         <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-6">
           <div className="space-y-3 max-w-2xl">
             <div className="flex items-center gap-2">
-              <span className="px-2.5 py-0.5 rounded-lg bg-accentYellow text-gray-950 font-black text-xs shadow-2xs">
+              <span className="px-2.5 py-0.5 rounded-lg bg-[#FFBA00] text-[#0C3B2E] font-black text-xs shadow-2xs">
                 {currentSubject?.code || 'DC'}
               </span>
-              <span className="px-2.5 py-0.5 rounded-full bg-emerald-50 text-emerald-700 border border-emerald-200/80 text-xs font-extrabold flex items-center gap-1">
-                <span className="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-pulse" />
+              <span className="px-2.5 py-0.5 rounded-full bg-[#F0F6F3] text-[#0C3B2E] border border-[#6D9773]/30 text-xs font-extrabold flex items-center gap-1">
+                <span className="w-1.5 h-1.5 rounded-full bg-[#6D9773] animate-pulse" />
                 Current Active Subject
               </span>
               <span className="text-xs font-semibold text-gray-400">
@@ -120,11 +120,11 @@ export default function Dashboard({
             </div>
 
             <div>
-              <h2 className="text-xl sm:text-2xl font-black text-gray-900 tracking-tight">
+              <h2 className="text-xl sm:text-2xl font-black text-[#0C3B2E] tracking-tight">
                 {currentSubject?.code === 'MDM' ? 'Multidisciplinary Minor' : (currentSubject?.name || 'Distributed Computing')}
               </h2>
               <p className="text-xs sm:text-sm text-gray-500 font-medium mt-1">
-                Target Exam: <strong className="text-gray-800 font-bold">{currentSubject?.target_exam || 'Semester 5 University Endsem'}</strong> • 4 Credits • Grand Total: 100 Marks
+                Target Exam: <strong className="text-[#0C3B2E] font-bold">{currentSubject?.target_exam || 'Semester 5 University Endsem'}</strong> • 4 Credits • Grand Total: 100 Marks
               </p>
             </div>
 
@@ -132,37 +132,37 @@ export default function Dashboard({
             <div className="flex flex-wrap items-center gap-2.5 pt-1">
               <button
                 onClick={() => onNavigateTab('courses')}
-                className="px-4 py-2 rounded-xl bg-gray-950 text-white font-extrabold text-xs hover:bg-gray-800 shadow-sm transition-all flex items-center gap-1.5"
+                className="px-4 py-2 rounded-xl bg-[#0C3B2E] text-white font-extrabold text-xs hover:bg-[#144738] shadow-sm transition-all flex items-center gap-1.5"
               >
-                <Folder className="w-3.5 h-3.5 text-accentYellow" />
+                <Folder className="w-3.5 h-3.5 text-[#FFBA00]" />
                 View All Courses & Marking Scheme →
               </button>
               <button
                 onClick={() => onNavigateTab('readiness')}
-                className="px-4 py-2 rounded-xl bg-white border border-gray-200 text-gray-700 font-bold text-xs hover:bg-gray-50 shadow-2xs transition-all flex items-center gap-1.5"
+                className="px-4 py-2 rounded-xl bg-white border border-[#6D9773]/30 text-[#0C3B2E] font-bold text-xs hover:bg-[#F4F7F5] shadow-2xs transition-all flex items-center gap-1.5"
               >
-                <Target className="w-3.5 h-3.5 text-indigo-600" />
+                <Target className="w-3.5 h-3.5 text-[#6D9773]" />
                 Readiness Matrix
               </button>
               <button
                 onClick={() => onNavigateTab('placement')}
-                className="px-4 py-2 rounded-xl bg-amber-300 hover:bg-amber-400 text-gray-950 font-black text-xs shadow-2xs transition-all flex items-center gap-1.5"
+                className="px-4 py-2 rounded-xl bg-[#FFBA00] hover:bg-[#E5A700] text-[#0C3B2E] font-black text-xs shadow-2xs transition-all flex items-center gap-1.5"
               >
-                <Briefcase className="w-3.5 h-3.5 text-gray-950" />
+                <Briefcase className="w-3.5 h-3.5 text-[#0C3B2E]" />
                 DSA & Placement Mode 🚀
               </button>
             </div>
           </div>
 
           {/* Quick Progress Bar Box */}
-          <div className="p-4 rounded-2xl bg-white border border-gray-100 shadow-xs min-w-[260px] flex flex-col justify-between">
+          <div className="p-4 rounded-2xl bg-white border border-[#6D9773]/20 shadow-xs min-w-[260px] flex flex-col justify-between">
             <div className="flex items-center justify-between text-xs font-bold mb-2">
               <span className="text-gray-500">Exam Readiness</span>
-              <span className="text-emerald-700 font-black text-sm">{readinessPct}% Ready</span>
+              <span className="text-[#0C3B2E] font-black text-sm">{readinessPct}% Ready</span>
             </div>
-            <div className="w-full bg-gray-100 h-2.5 rounded-full overflow-hidden mb-2">
+            <div className="w-full bg-[#E6ECE7] h-2.5 rounded-full overflow-hidden mb-2">
               <div 
-                className="bg-accentNavy h-2.5 rounded-full transition-all duration-700"
+                className="bg-[#0C3B2E] h-2.5 rounded-full transition-all duration-700"
                 style={{ width: `${readinessPct}%` }}
               />
             </div>
@@ -170,7 +170,7 @@ export default function Dashboard({
               <span>{completedChapters} of {totalChapters} Units Completed</span>
               <span 
                 onClick={() => onNavigateTab('courses')}
-                className="text-gray-900 font-bold hover:underline cursor-pointer flex items-center gap-0.5"
+                className="text-[#0C3B2E] font-bold hover:underline cursor-pointer flex items-center gap-0.5"
               >
                 Syllabus <ChevronRight className="w-3 h-3" />
               </span>

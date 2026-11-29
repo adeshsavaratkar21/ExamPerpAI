@@ -277,7 +277,7 @@ export default function App() {
   }
 
   return (
-    <div className="h-screen w-screen overflow-hidden bg-[#F8F9FD] flex flex-row text-gray-900 font-sans">
+    <div className="h-screen w-screen overflow-hidden bg-white flex flex-row text-gray-900 font-sans">
       {/* 1. Left Sidebar Navigation & Study To-Do List */}
       <Sidebar
         currentTab={currentTab}
@@ -291,7 +291,7 @@ export default function App() {
       />
 
       {/* 2. Center Main View Area (Full Desktop Workspace) */}
-      <div className="flex-1 flex flex-col h-screen overflow-y-auto bg-[#F8F9FD] px-5 sm:px-7 py-5">
+      <div className="flex-1 flex flex-col h-screen overflow-y-auto bg-white px-5 sm:px-7 py-5">
         {/* Top Header with Greeting, Search Bar, Profile Avatar */}
         <TopHeader
             studentName={studentProfile.name}

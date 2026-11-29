@@ -99,20 +99,20 @@ export default function SidebarTodoList() {
       {/* Header */}
       <div className="flex items-center justify-between mb-2">
         <div className="flex items-center gap-1.5">
-          <CheckSquare className="w-3.5 h-3.5 text-gray-900" />
-          <h4 className="font-extrabold text-[11px] text-gray-900 uppercase tracking-wider">
+          <CheckSquare className="w-3.5 h-3.5 text-[#0C3B2E]" />
+          <h4 className="font-extrabold text-[11px] text-[#0C3B2E] uppercase tracking-wider">
             Study To-Do
           </h4>
         </div>
-        <span className="text-[10px] font-extrabold px-1.5 py-0.5 rounded-full bg-emerald-100 text-emerald-800">
+        <span className="text-[10px] font-extrabold px-1.5 py-0.5 rounded-full bg-[#6D9773]/20 text-[#0C3B2E]">
           {completedCount}/{tasks.length} Done
         </span>
       </div>
 
       {/* Progress Bar */}
-      <div className="w-full bg-gray-100 h-1 rounded-full overflow-hidden mb-2.5">
+      <div className="w-full bg-[#E6ECE7] h-1 rounded-full overflow-hidden mb-2.5">
         <div
-          className="bg-emerald-500 h-1 rounded-full transition-all duration-300"
+          className="bg-[#6D9773] h-1 rounded-full transition-all duration-300"
           style={{ width: `${tasks.length > 0 ? (completedCount / tasks.length) * 100 : 0}%` }}
         />
       </div>
@@ -125,12 +125,12 @@ export default function SidebarTodoList() {
             placeholder="New task..."
             value={newTaskText}
             onChange={(e) => setNewTaskText(e.target.value)}
-            className="flex-1 min-w-0 bg-[#F8F9FC] border border-gray-200 rounded-lg px-2 py-1 text-[11px] text-gray-800 placeholder-gray-400 focus:outline-none focus:border-amber-400"
+            className="flex-1 min-w-0 bg-[#F4F7F5] border border-[#6D9773]/30 rounded-lg px-2 py-1 text-[11px] text-gray-800 placeholder-gray-400 focus:outline-none focus:border-[#0C3B2E]"
           />
           <select
             value={newTaskSubject}
             onChange={(e) => setNewTaskSubject(e.target.value)}
-            className="bg-[#F8F9FC] border border-gray-200 rounded-lg px-1 py-1 text-[10px] font-bold text-gray-700 focus:outline-none shrink-0"
+            className="bg-[#F4F7F5] border border-[#6D9773]/30 rounded-lg px-1 py-1 text-[10px] font-bold text-gray-700 focus:outline-none shrink-0"
           >
             <option value="DC">DC</option>
             <option value="TOC">TOC</option>
@@ -142,7 +142,7 @@ export default function SidebarTodoList() {
           <button
             type="submit"
             disabled={!newTaskText.trim()}
-            className="w-6 h-6 rounded-lg bg-accentYellow hover:bg-accentYellowHover text-gray-950 font-black flex items-center justify-center transition-colors disabled:opacity-40 disabled:cursor-not-allowed shrink-0"
+            className="w-6 h-6 rounded-lg bg-[#FFBA00] hover:bg-[#E5A700] text-[#0C3B2E] font-black flex items-center justify-center transition-colors disabled:opacity-40 disabled:cursor-not-allowed shrink-0"
             title="Add task"
           >
             <Plus className="w-3 h-3" />

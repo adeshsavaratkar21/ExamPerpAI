@@ -96,12 +96,12 @@ export default function MasteryRevisionSuite({
   return (
     <div className="space-y-5">
       {/* Header bar */}
-      <div className="student-card p-3 flex items-center justify-between gap-3">
-        <div className="flex items-center gap-2 px-3 py-1.5 rounded-xl bg-gray-900 text-white text-xs font-bold shadow-xs">
-          <Brain className="w-4 h-4 text-amber-400" />
+      <div className="student-card p-3 flex items-center justify-between gap-3 border border-[#6D9773]/20">
+        <div className="flex items-center gap-2 px-3 py-1.5 rounded-xl bg-[#0C3B2E] text-white text-xs font-bold shadow-xs">
+          <Brain className="w-4 h-4 text-[#FFBA00]" />
           <span>Concept Tutor</span>
           {isModuleCompleted && (
-            <CheckCircle2 className="w-3.5 h-3.5 text-emerald-400 ml-1" />
+            <CheckCircle2 className="w-3.5 h-3.5 text-[#6D9773] ml-1" />
           )}
         </div>
 
@@ -109,18 +109,18 @@ export default function MasteryRevisionSuite({
         <div className="flex items-center gap-2">
           <button
             onClick={() => setIsRefModalOpen(true)}
-            className="flex items-center gap-1.5 px-3 py-2 rounded-xl text-amber-950 bg-amber-50 hover:bg-amber-100 border border-amber-200 text-xs font-bold transition-all cursor-pointer"
+            className="flex items-center gap-1.5 px-3 py-2 rounded-xl text-[#835732] bg-[#FAF6F0] hover:bg-[#F4EADB] border border-[#BB8A52]/40 text-xs font-bold transition-all cursor-pointer"
             title="Attach lecture PPT or textbook excerpts to ground notes"
           >
-            <BookOpen className="w-3.5 h-3.5 text-amber-800" />
+            <BookOpen className="w-3.5 h-3.5 text-[#BB8A52]" />
             <span>Ground with PPT</span>
           </button>
           <button
             onClick={() => onNavigateToQuiz && onNavigateToQuiz(selectedChapterId)}
-            className="flex items-center gap-1.5 px-3 py-2 rounded-xl text-gray-700 hover:bg-gray-100 border border-gray-200 text-xs font-bold transition-all cursor-pointer"
+            className="flex items-center gap-1.5 px-3 py-2 rounded-xl text-[#0C3B2E] hover:bg-[#F4F7F5] border border-[#6D9773]/30 text-xs font-bold transition-all cursor-pointer"
             title="Test yourself with a quiz"
           >
-            <HelpCircle className="w-3.5 h-3.5 text-gray-500" />
+            <HelpCircle className="w-3.5 h-3.5 text-[#6D9773]" />
             <span>Quiz</span>
           </button>
         </div>

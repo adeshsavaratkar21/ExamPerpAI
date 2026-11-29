@@ -176,20 +176,20 @@ export default function PlacementPage({ studentProfile }) {
     <div className="space-y-6 pb-12 animate-in fade-in duration-200">
       
       {/* 1. HERO BANNER: DSA & PLACEMENT DASHBOARD */}
-      <div className="relative rounded-3xl bg-gradient-to-r from-[#11121C] via-[#1A1B2B] to-[#25283D] p-6 sm:p-8 text-white shadow-xl overflow-hidden border border-gray-800">
-        <div className="absolute top-0 right-0 w-96 h-96 bg-amber-400/10 rounded-full blur-3xl pointer-events-none" />
-        <div className="absolute -bottom-20 left-40 w-80 h-80 bg-indigo-500/10 rounded-full blur-3xl pointer-events-none" />
+      <div className="relative rounded-3xl bg-gradient-to-r from-[#0C3B2E] via-[#144738] to-[#1C5947] p-6 sm:p-8 text-white shadow-xl overflow-hidden border border-[#6D9773]/30">
+        <div className="absolute top-0 right-0 w-96 h-96 bg-[#FFBA00]/10 rounded-full blur-3xl pointer-events-none" />
+        <div className="absolute -bottom-20 left-40 w-80 h-80 bg-[#6D9773]/20 rounded-full blur-3xl pointer-events-none" />
 
         <div className="relative z-10 flex flex-col md:flex-row md:items-center justify-between gap-6">
           <div className="max-w-2xl">
-            <div className="flex items-center gap-2 px-3 py-1 rounded-full bg-amber-400/15 border border-amber-400/30 text-amber-300 text-xs font-bold w-fit mb-3">
+            <div className="flex items-center gap-2 px-3 py-1 rounded-full bg-[#FFBA00]/15 border border-[#FFBA00]/30 text-[#FFBA00] text-xs font-bold w-fit mb-3">
               <Briefcase className="w-3.5 h-3.5" />
               <span>Campus Placement & Technical Interview Prep 2024-25</span>
             </div>
             <h1 className="text-2xl sm:text-3xl font-black tracking-tight leading-tight">
               DSA & Technical Placement Mode 🚀
             </h1>
-            <p className="text-xs sm:text-sm text-gray-300 font-medium mt-2 leading-relaxed">
+            <p className="text-xs sm:text-sm text-gray-200 font-medium mt-2 leading-relaxed">
               Connect your LeetCode profile, solve problems following the structured DSA Sheet sequence, and master Core CS subjects (CCN, OS, DBMS, OOPs, SQL) for campus placement drives.
             </p>
           </div>
@@ -239,11 +239,11 @@ export default function PlacementPage({ studentProfile }) {
             onClick={() => setActiveMainTab('all_leetcode')}
             className={`px-4 py-2 rounded-xl text-xs font-black flex items-center gap-2 transition-all shrink-0 ${
               activeMainTab === 'all_leetcode'
-                ? 'bg-amber-300 text-gray-950 shadow-md scale-102'
-                : 'text-gray-300 hover:text-white hover:bg-white/10'
+                ? 'bg-[#FFBA00] text-[#0C3B2E] shadow-md scale-102'
+                : 'text-gray-200 hover:text-white hover:bg-white/10'
             }`}
           >
-            <Sparkles className="w-4 h-4 text-amber-500" />
+            <Sparkles className="w-4 h-4 text-[#0C3B2E]" />
             <span>LeetCode</span>
           </button>
 
@@ -251,8 +251,8 @@ export default function PlacementPage({ studentProfile }) {
             onClick={() => setActiveMainTab('striver')}
             className={`px-4 py-2 rounded-xl text-xs font-black flex items-center gap-2 transition-all shrink-0 ${
               activeMainTab === 'striver'
-                ? 'bg-amber-300 text-gray-950 shadow-md scale-102'
-                : 'text-gray-300 hover:text-white hover:bg-white/10'
+                ? 'bg-[#FFBA00] text-[#0C3B2E] shadow-md scale-102'
+                : 'text-gray-200 hover:text-white hover:bg-white/10'
             }`}
           >
             <Code2 className="w-4 h-4" />
@@ -263,8 +263,8 @@ export default function PlacementPage({ studentProfile }) {
             onClick={() => setActiveMainTab('core_cs')}
             className={`px-4 py-2 rounded-xl text-xs font-black flex items-center gap-2 transition-all shrink-0 ${
               activeMainTab === 'core_cs'
-                ? 'bg-amber-300 text-gray-950 shadow-md scale-102'
-                : 'text-gray-300 hover:text-white hover:bg-white/10'
+                ? 'bg-[#FFBA00] text-[#0C3B2E] shadow-md scale-102'
+                : 'text-gray-200 hover:text-white hover:bg-white/10'
             }`}
           >
             <Layers className="w-4 h-4" />

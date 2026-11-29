@@ -228,34 +228,34 @@ export default function CoursesPage({
               }}
               className="px-3.5 py-2 rounded-2xl bg-white border border-gray-200/90 text-gray-700 font-bold text-xs hover:bg-gray-50 shadow-2xs transition-colors flex items-center gap-1.5"
             >
-              <Target className="w-3.5 h-3.5 text-indigo-600" />
+              <Target className="w-3.5 h-3.5 text-[#6D9773]" />
               Readiness Matrix
             </button>
             <button
               onClick={() => setIsBooksModalOpen(true)}
-              className="px-3.5 py-2 rounded-2xl bg-amber-400 text-gray-950 font-black text-xs hover:bg-amber-300 shadow-sm transition-all hover:scale-105 active:scale-95 flex items-center gap-1.5 cursor-pointer"
+              className="px-3.5 py-2 rounded-2xl bg-[#FFBA00] text-[#0C3B2E] font-black text-xs hover:bg-[#E5A700] shadow-sm transition-all hover:scale-105 active:scale-95 flex items-center gap-1.5 cursor-pointer"
               title="Official College Prescribed Reference Textbooks & Lecture PPTs"
             >
-              <BookOpen className="w-3.5 h-3.5 text-gray-950" />
+              <BookOpen className="w-3.5 h-3.5 text-[#0C3B2E]" />
               <span>Book / PPT</span>
             </button>
             <button
               onClick={() => setIsPYQModalOpen(true)}
-              className="px-3.5 py-2 rounded-2xl bg-gray-950 text-white font-bold text-xs hover:bg-black shadow-sm transition-all hover:scale-105 active:scale-95 flex items-center gap-1.5 cursor-pointer"
+              className="px-3.5 py-2 rounded-2xl bg-[#0C3B2E] text-white font-bold text-xs hover:bg-[#144738] shadow-sm transition-all hover:scale-105 active:scale-95 flex items-center gap-1.5 cursor-pointer"
               title="Click to view all authentic previous year question papers for this subject"
             >
-              <FileText className="w-3.5 h-3.5 text-accentYellow" />
+              <FileText className="w-3.5 h-3.5 text-[#FFBA00]" />
               <span>PYQ Papers ({subjectDetail.pyq_count || 0})</span>
             </button>
           </div>
         </div>
 
         {/* Hero Subject Header Card */}
-        <div className="student-card p-6 sm:p-7 relative overflow-hidden bg-gradient-to-br from-white via-white to-amber-50/30">
+        <div className="student-card p-6 sm:p-7 relative overflow-hidden bg-white border border-[#6D9773]/20">
           <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-6">
             <div className="space-y-3 max-w-2xl">
               <div className="flex flex-wrap items-center gap-2">
-                <span className="px-3 py-1 rounded-xl bg-accentYellow text-gray-950 font-black text-xs shadow-2xs">
+                <span className="px-3 py-1 rounded-xl bg-[#FFBA00] text-[#0C3B2E] font-black text-xs shadow-2xs">
                   {code}
                 </span>
                 {subjectDetail.course_code && (
