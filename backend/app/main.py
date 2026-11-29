@@ -153,10 +153,17 @@ def root_check():
 @app.get("/health", tags=["Health"])
 @app.get("/api/health", tags=["Health"])
 def health_check():
+    db_status = "connected"
+    try:
+        with engine.connect() as conn:
+            conn.execute(text("SELECT 1"))
+    except Exception as e:
+        db_status = f"disconnected: {e}"
+
     return {
-        "status": "healthy",
+        "status": "healthy" if db_status == "connected" else "degraded",
         "service": settings.PROJECT_NAME,
-        "database": "connected",
+        "database": db_status,
         "gemini_ready": bool(settings.GEMINI_API_KEY),
         "openai_ready": bool(settings.OPENAI_API_KEY)
     }

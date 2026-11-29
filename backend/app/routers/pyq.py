@@ -231,7 +231,7 @@ async def upload_pyq_documents_batch(
 
     total_extracted_all = 0
     docs_summary = []
-    questions_per_mod: Dict[str, int] = {ch.name: 0 for ch in chapters}
+    questions_per_mod: dict[str, int] = {ch.name: 0 for ch in chapters}
 
     for file_item in files:
         if not file_item.filename.lower().endswith(".pdf"):

@@ -5,7 +5,7 @@ from app.db import models
 
 class AnalyticsService:
     @staticmethod
-    def calculate_chapter_metrics(db: Session, chapter_id: int) -> Dict[str, Any]:
+    def calculate_chapter_metrics(db: Session, chapter_id: int, commit: bool = True) -> Dict[str, Any]:
         """
         Calculates accuracy, readiness index, focus quadrant, and strict 4-step completion for a given chapter:
         1. Video Lecture (video_done)
@@ -98,7 +98,8 @@ class AnalyticsService:
             metric.readiness_index = readiness_index
             metric.priority_level = priority_quadrant
         
-        db.commit()
+        if commit:
+            db.commit()
 
         return {
             "accuracy": accuracy,
@@ -132,7 +133,7 @@ class AnalyticsService:
         total_weightage = sum(ch.weightage_percent for ch in chapters) or 100.0
 
         for ch in chapters:
-            metrics = AnalyticsService.calculate_chapter_metrics(db, ch.id)
+            metrics = AnalyticsService.calculate_chapter_metrics(db, ch.id, commit=False)
             
             topic_data = {
                 "chapter_id": ch.id,
@@ -160,6 +161,8 @@ class AnalyticsService:
             # Weight contribution to total readiness
             fraction = (ch.weightage_percent / total_weightage)
             weighted_readiness_sum += fraction * metrics["readiness_index"]
+
+        db.commit()
 
         overall_readiness_index = round(weighted_readiness_sum, 1)
 
