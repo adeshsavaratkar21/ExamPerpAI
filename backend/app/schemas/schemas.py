@@ -360,7 +360,7 @@ class UserRegisterRequest(BaseModel):
     username: str
     email: str
     password: str
-    program: Optional[str] = "Semester 5 • Computer Engineering (SPIT)"
+    program: Optional[str] = "Semester 5 • Computer Engineering"
     avatar: Optional[str] = None
 
 

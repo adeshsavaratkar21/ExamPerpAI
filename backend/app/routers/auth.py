@@ -85,7 +85,7 @@ def register_user(
         username=clean_username,
         email=clean_email,
         password_hash=hash_password(req.password),
-        program=req.program or "Semester 5 • Computer Engineering (SPIT)",
+        program=req.program or "Semester 5 • Computer Engineering",
         avatar=req.avatar or "https://images.unsplash.com/photo-1534528741775-53994a69daeb?auto=format&fit=crop&w=200&q=80",
         created_at=now,
         last_login=now
@@ -145,7 +145,7 @@ def login_user(
             username=clean_username,
             email=clean_email,
             password_hash=hash_password(req.password),
-            program="Semester 5 • Computer Engineering (SPIT)",
+            program="Semester 5 • Computer Engineering",
             avatar="https://images.unsplash.com/photo-1534528741775-53994a69daeb?auto=format&fit=crop&w=200&q=80",
             created_at=now,
             last_login=now

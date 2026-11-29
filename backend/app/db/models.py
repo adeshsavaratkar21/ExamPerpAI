@@ -175,7 +175,7 @@ class User(Base):
     username = Column(String(100), unique=True, index=True, nullable=False)
     email = Column(String(255), unique=True, index=True, nullable=False)
     password_hash = Column(String(255), nullable=False)
-    program = Column(String(200), default="Semester 5 • Computer Engineering (SPIT)")
+    program = Column(String(200), default="Semester 5 • Computer Engineering")
     avatar = Column(String(500), default="https://images.unsplash.com/photo-1534528741775-53994a69daeb?auto=format&fit=crop&w=200&q=80")
     progress_data = Column(Text, default="{}")  # JSON storage for tasks, upcoming_exams, completed_chapters, dsa
     created_at = Column(DateTime, default=datetime.datetime.utcnow)

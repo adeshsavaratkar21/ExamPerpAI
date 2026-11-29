@@ -31,9 +31,13 @@ export default function App() {
       localStorage.getItem('examprep_auth_user') || sessionStorage.getItem('examprep_auth_user'),
       null
     );
-    if (raw && raw.username && /adesh|savaratkar/i.test(raw.username)) {
-      raw.username = 'Student User';
-      raw.email = 'student@university.edu';
+    if (raw) {
+      if (raw.username && /adesh|savaratkar/i.test(raw.username)) {
+        raw.username = 'Student User';
+      }
+      if (raw.email && /adesh|savaratkar|spit/i.test(raw.email)) {
+        raw.email = 'student@university.edu';
+      }
     }
     return raw;
   });
@@ -63,8 +67,16 @@ export default function App() {
   // Student Profile state loaded from localStorage with default fallback
   const [studentProfile, setStudentProfile] = useState(() => {
     const saved = safeJsonParse(localStorage.getItem('examprep_student_profile'), null);
-    if (saved && typeof saved === 'object' && saved.name && !/adesh|savaratkar/i.test(saved.name)) {
-      return saved;
+    if (saved && typeof saved === 'object') {
+      if (/adesh|savaratkar/i.test(saved.name || '')) {
+        saved.name = 'Student User';
+      }
+      if (/adesh|savaratkar|spit/i.test(saved.email || '')) {
+        saved.email = 'student@university.edu';
+      }
+      if (saved.name && !/adesh|savaratkar/i.test(saved.name)) {
+        return saved;
+      }
     }
     return {
       name: "Student User",
@@ -128,7 +140,7 @@ export default function App() {
         resolvedName = 'Student User';
       }
       let resolvedEmail = localProfile?.email || user.email || 'student@university.edu';
-      if (/adesh/i.test(resolvedEmail)) {
+      if (/adesh|savaratkar|spit/i.test(resolvedEmail)) {
         resolvedEmail = 'student@university.edu';
       }
 
