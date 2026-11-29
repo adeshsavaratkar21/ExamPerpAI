@@ -51,9 +51,6 @@ export const api = {
   generateMasteryNotes: (data) => client.post('/notes/generate', data, { timeout: 120000 }),
   generateDualNotes: (data) => client.post('/notes/generate', data, { timeout: 120000 }), // backward-compat alias
   markModuleComplete: (chapterId) => client.post(`/notes/chapter/${chapterId}/complete`),
-  getRevisionSheet: (chapterId) => client.get(`/notes/chapter/${chapterId}/sheet`),
-  generateRevisionSheet: (data) => client.post('/notes/sheet/generate', data, { timeout: 120000 }),
-  askTutorDoubt: (data) => client.post('/notes/chat', data, { timeout: 90000 }),
   getMarkdownExportUrl: (chapterId) => `${API_BASE_URL}/notes/export/markdown/${chapterId}`,
   getPdfExportUrl: (chapterId) => `${API_BASE_URL}/notes/export/pdf/${chapterId}`,
 

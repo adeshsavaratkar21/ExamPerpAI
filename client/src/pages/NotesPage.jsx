@@ -64,7 +64,7 @@ export default function NotesPage({
               Mastery &amp; Revision Suite
             </h2>
             <p className="text-xs text-gray-500 font-medium mt-1">
-              Step-by-step concept tutor → unlock your personal 1-page handwritten revision sheet.
+              Step-by-step comprehensive concept tutor grounded in textbooks and PPTs.
             </p>
           </div>
           <span className="text-xs px-3 py-1 rounded-full bg-indigo-50 text-indigo-800 border border-indigo-200/80 font-bold">

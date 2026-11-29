@@ -6,8 +6,6 @@ import {
   RefreshCw,
   BookOpen,
   Sparkles,
-  MessageSquare,
-  FileText,
   BookmarkCheck,
   Compass
 } from 'lucide-react';
@@ -24,7 +22,6 @@ export default function ConceptTutorTab({
   isCompleted,
   onGenerate,
   onMarkComplete,
-  onOpenChat,
 }) {
   const fullContent = useMemo(() => {
     if (!tutorData) return '';
@@ -120,7 +117,7 @@ export default function ConceptTutorTab({
                 Module Mastered &amp; Completed!
               </span>
               <span className="text-[11px] font-semibold text-emerald-700">
-                Your high-yield 1-Page Handwritten Revision Sheet is now unlocked.
+                All subtopics covered. Ready for quizzes and exams.
               </span>
             </div>
           </div>
@@ -157,20 +154,11 @@ export default function ConceptTutorTab({
 
           {/* Action Buttons */}
           <div className="flex flex-wrap items-center gap-2.5 shrink-0">
-            <button
-              onClick={() => onOpenChat && onOpenChat(`I have a doubt on "${chapterName}". Can you explain the core concepts simply with a real-world example?`)}
-              className="px-4 py-2 rounded-xl bg-amber-50 hover:bg-amber-100/90 border border-amber-200/90 text-amber-950 text-xs font-bold transition-all flex items-center gap-1.5 shadow-2xs hover:scale-102 active:scale-98"
-              title="Chat with AI Academic Professor about this chapter"
-            >
-              <MessageSquare className="w-3.5 h-3.5 text-amber-800" />
-              <span>Ask AI Doubt</span>
-            </button>
-
             {!isCompleted ? (
               <button
                 onClick={onMarkComplete}
                 className="px-4 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-black transition-all flex items-center gap-1.5 shadow-sm hover:scale-102 active:scale-98"
-                title="Mark this module complete to unlock the 1-Page Revision Sheet"
+                title="Mark this module complete"
               >
                 <CheckCircle2 className="w-3.5 h-3.5" />
                 <span>Mark Module Complete</span>
@@ -223,30 +211,22 @@ export default function ConceptTutorTab({
       <div className="student-card p-6 bg-gradient-to-br from-amber-50/60 via-white to-indigo-50/40 border border-amber-200/60 flex flex-col sm:flex-row items-center justify-between gap-4">
         <div className="space-y-1 text-center sm:text-left">
           <h4 className="text-sm font-extrabold text-gray-900 flex items-center justify-center sm:justify-start gap-1.5">
-            <FileText className="w-4 h-4 text-amber-700" />
+            <CheckCircle2 className="w-4 h-4 text-emerald-600" />
             Finished reviewing all subtopics?
           </h4>
           <p className="text-xs text-gray-500 font-medium">
-            Lock in your understanding by asking any doubts or proceed to unlock your 1-Page Revision Sheet.
+            Lock in your understanding by practicing daily quizzes and previous year exam questions.
           </p>
         </div>
 
         <div className="flex items-center gap-3 shrink-0">
-          <button
-            onClick={() => onOpenChat && onOpenChat(`What are the top 3 tricky exam traps professors test in ${chapterName}?`)}
-            className="px-4 py-2.5 rounded-xl bg-white border border-gray-200 text-gray-800 font-bold text-xs hover:bg-gray-50 shadow-2xs transition-all flex items-center gap-1.5"
-          >
-            <MessageSquare className="w-3.5 h-3.5 text-amber-600" />
-            Ask Tricky Exam Traps
-          </button>
-
           {!isCompleted && (
             <button
               onClick={onMarkComplete}
               className="px-5 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-black text-xs shadow-sm transition-all hover:scale-105 active:scale-95 flex items-center gap-1.5"
             >
               <CheckCircle2 className="w-4 h-4" />
-              Mark Complete &amp; Unlock Sheet
+              Mark Module Complete
             </button>
           )}
         </div>

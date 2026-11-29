@@ -1,9 +1,6 @@
 import React, { useState, useEffect, useCallback } from 'react';
 import {
   Brain,
-  MessageSquareQuote,
-  ScrollText,
-  Lock,
   CheckCircle2,
   Sparkles,
   AlertCircle,
@@ -11,16 +8,8 @@ import {
   BookOpen
 } from 'lucide-react';
 import ConceptTutorTab from './ConceptTutorTab';
-import TutorChatTab from './TutorChatTab';
-import RevisionSheetTab from './RevisionSheetTab';
 import UnitReferenceMaterialModal from './UnitReferenceMaterialModal';
 import api from '../services/api';
-
-const TABS = [
-  { id: 'tutor', label: 'Concept Tutor', icon: Brain },
-  { id: 'sheet', label: 'Revision Sheet', icon: ScrollText },
-  { id: 'chat', label: 'AI Doubt Solver', icon: MessageSquareQuote },
-];
 
 export default function MasteryRevisionSuite({
   selectedSubjectId,
@@ -29,7 +18,6 @@ export default function MasteryRevisionSuite({
   subjectName,
   onNavigateToQuiz,
 }) {
-  const [activeTab, setActiveTab] = useState('tutor');
   const [isRefModalOpen, setIsRefModalOpen] = useState(false);
 
   /* ── Tutor state ── */
@@ -39,22 +27,13 @@ export default function MasteryRevisionSuite({
   const [tutorError, setTutorError] = useState('');
   const [isModuleCompleted, setIsModuleCompleted] = useState(false);
 
-  /* ── Revision sheet state ── */
-  const [revisionData, setRevisionData] = useState(null);
-  const [sheetLoading, setSheetLoading] = useState(false);
-  const [sheetGenerating, setSheetGenerating] = useState(false);
-  const [sheetError, setSheetError] = useState('');
-
   /* ── Load existing tutor content on chapter change ── */
   useEffect(() => {
     if (!selectedChapterId) return;
 
     setTutorData(null);
-    setRevisionData(null);
     setIsModuleCompleted(false);
     setTutorError('');
-    setSheetError('');
-    setActiveTab('tutor');
 
     // Fetch existing tutor notes
     setTutorLoading(true);
@@ -77,21 +56,6 @@ export default function MasteryRevisionSuite({
         }
       })
       .finally(() => setTutorLoading(false));
-
-    // Also check for existing revision sheet
-    setSheetLoading(true);
-    api
-      .getRevisionSheet(selectedChapterId)
-      .then((res) => {
-        if (res.data) {
-          setRevisionData(res.data);
-          setIsModuleCompleted(true);
-        }
-      })
-      .catch(() => {
-        // Not generated yet
-      })
-      .finally(() => setSheetLoading(false));
   }, [selectedChapterId]);
 
   /* ── Generate tutor ── */
@@ -122,148 +86,59 @@ export default function MasteryRevisionSuite({
   const handleMarkComplete = useCallback(async () => {
     if (!selectedChapterId) return;
     setIsModuleCompleted(true);
-    setActiveTab('sheet');
     try {
       await api.markModuleComplete(selectedChapterId);
-      if (!revisionData) {
-        setSheetLoading(true);
-        api
-          .getRevisionSheet(selectedChapterId)
-          .then((res) => setRevisionData(res.data))
-          .catch(() => {})
-          .finally(() => setSheetLoading(false));
-      }
     } catch (err) {
       console.error('Mark complete error:', err);
     }
-  }, [selectedChapterId, revisionData]);
-
-  /* ── Generate revision sheet ── */
-  const handleGenerateRevisionSheet = useCallback(
-    async (force = false) => {
-      if (!selectedChapterId || !selectedSubjectId) return;
-      setSheetGenerating(true);
-      setSheetError('');
-      try {
-        const res = await api.generateRevisionSheet({
-          subject_id: Number(selectedSubjectId),
-          chapter_id: Number(selectedChapterId),
-          force_regenerate: force,
-        });
-        setRevisionData(res.data);
-        setIsModuleCompleted(true);
-        // Persist completion in background
-        api.markModuleComplete(selectedChapterId).catch(() => {});
-      } catch (err) {
-        console.error('Sheet generation error:', err);
-        setSheetError(err.response?.data?.detail || 'Failed to generate revision sheet.');
-      } finally {
-        setSheetGenerating(false);
-      }
-    },
-    [selectedChapterId, selectedSubjectId]
-  );
-
-  /* ── Chat initial query ── */
-  const [chatInitialQuery, setChatInitialQuery] = useState('');
-
-  const handleOpenChat = useCallback((query = '') => {
-    setChatInitialQuery(query);
-    setActiveTab('chat');
-  }, []);
+  }, [selectedChapterId]);
 
   return (
     <div className="space-y-5">
-      {/* Tab bar */}
-      <div className="student-card p-2 flex items-center gap-1.5">
-        {TABS.map((tab) => {
-          const Icon = tab.icon;
-          const isSheet = tab.id === 'sheet';
-          const isActive = activeTab === tab.id;
-
-          return (
-            <button
-              key={tab.id}
-              onClick={() => setActiveTab(tab.id)}
-              className={`flex-1 flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl text-xs font-bold transition-all cursor-pointer ${
-                isActive
-                  ? 'bg-gray-900 text-white shadow-sm'
-                  : 'text-gray-600 hover:bg-gray-100'
-              }`}
-              aria-selected={isActive}
-              role="tab"
-            >
-              <Icon className="w-3.5 h-3.5" />
-              {tab.label}
-              {isSheet && (isModuleCompleted || revisionData) && (
-                <CheckCircle2 className="w-3.5 h-3.5 text-emerald-400" />
-              )}
-            </button>
-          );
-        })}
+      {/* Header bar */}
+      <div className="student-card p-3 flex items-center justify-between gap-3">
+        <div className="flex items-center gap-2 px-3 py-1.5 rounded-xl bg-gray-900 text-white text-xs font-bold shadow-xs">
+          <Brain className="w-4 h-4 text-amber-400" />
+          <span>Concept Tutor</span>
+          {isModuleCompleted && (
+            <CheckCircle2 className="w-3.5 h-3.5 text-emerald-400 ml-1" />
+          )}
+        </div>
 
         {/* Reference Slides & Quiz shortcut */}
-        <div className="w-px h-7 bg-gray-100 mx-1" />
-        <button
-          onClick={() => setIsRefModalOpen(true)}
-          className="flex items-center gap-1.5 px-3 py-2 rounded-xl text-amber-950 bg-amber-50 hover:bg-amber-100 border border-amber-200 text-xs font-bold transition-all cursor-pointer"
-          title="Attach lecture PPT or textbook excerpts to ground notes"
-        >
-          <BookOpen className="w-3.5 h-3.5 text-amber-800" />
-          Ground with PPT
-        </button>
-        <button
-          onClick={() => onNavigateToQuiz && onNavigateToQuiz(selectedChapterId)}
-          className="flex items-center gap-1.5 px-3 py-2 rounded-xl text-gray-600 hover:bg-gray-100 text-xs font-bold transition-all"
-          title="Test yourself with a quiz"
-        >
-          <HelpCircle className="w-3.5 h-3.5 text-gray-500" />
-          Quiz
-        </button>
+        <div className="flex items-center gap-2">
+          <button
+            onClick={() => setIsRefModalOpen(true)}
+            className="flex items-center gap-1.5 px-3 py-2 rounded-xl text-amber-950 bg-amber-50 hover:bg-amber-100 border border-amber-200 text-xs font-bold transition-all cursor-pointer"
+            title="Attach lecture PPT or textbook excerpts to ground notes"
+          >
+            <BookOpen className="w-3.5 h-3.5 text-amber-800" />
+            <span>Ground with PPT</span>
+          </button>
+          <button
+            onClick={() => onNavigateToQuiz && onNavigateToQuiz(selectedChapterId)}
+            className="flex items-center gap-1.5 px-3 py-2 rounded-xl text-gray-700 hover:bg-gray-100 border border-gray-200 text-xs font-bold transition-all cursor-pointer"
+            title="Test yourself with a quiz"
+          >
+            <HelpCircle className="w-3.5 h-3.5 text-gray-500" />
+            <span>Quiz</span>
+          </button>
+        </div>
       </div>
 
-      {/* Tab content */}
-      <div role="tabpanel">
-        {activeTab === 'tutor' && (
-          <ConceptTutorTab
-            chapterId={selectedChapterId}
-            chapterName={chapterName}
-            subjectName={subjectName}
-            tutorData={tutorData}
-            loading={tutorLoading}
-            isGenerating={tutorGenerating}
-            errorMsg={tutorError}
-            isCompleted={isModuleCompleted}
-            onGenerate={handleGenerateTutor}
-            onMarkComplete={handleMarkComplete}
-            onOpenChat={handleOpenChat}
-          />
-        )}
-
-        {activeTab === 'chat' && (
-          <TutorChatTab
-            chapterId={selectedChapterId}
-            chapterName={chapterName}
-            subjectName={subjectName}
-            subjectId={selectedSubjectId}
-            initialQuery={chatInitialQuery}
-          />
-        )}
-
-        {activeTab === 'sheet' && (
-          <RevisionSheetTab
-            chapterId={selectedChapterId}
-            chapterName={chapterName}
-            subjectName={subjectName}
-            revisionData={revisionData}
-            loading={sheetLoading}
-            isGenerating={sheetGenerating}
-            errorMsg={sheetError}
-            isModuleCompleted={isModuleCompleted}
-            onGenerate={handleGenerateRevisionSheet}
-          />
-        )}
-      </div>
+      {/* Main Content */}
+      <ConceptTutorTab
+        chapterId={selectedChapterId}
+        chapterName={chapterName}
+        subjectName={subjectName}
+        tutorData={tutorData}
+        loading={tutorLoading}
+        isGenerating={tutorGenerating}
+        errorMsg={tutorError}
+        isCompleted={isModuleCompleted}
+        onGenerate={handleGenerateTutor}
+        onMarkComplete={handleMarkComplete}
+      />
 
       {/* Unit Reference Material Modal */}
       <UnitReferenceMaterialModal
@@ -272,8 +147,7 @@ export default function MasteryRevisionSuite({
         chapterId={selectedChapterId}
         chapterName={chapterName}
         onGenerateNotes={() => {
-          setActiveTab('sheet');
-          handleGenerateRevisionSheet(true);
+          handleGenerateTutor(true);
         }}
       />
     </div>

@@ -224,12 +224,6 @@ class NotesGenerateRequest(BaseModel):
     force_regenerate: Optional[bool] = False
 
 
-class RevisionSheetGenerateRequest(BaseModel):
-    subject_id: int
-    chapter_id: int
-    force_regenerate: Optional[bool] = False
-
-
 class TutorStep(BaseModel):
     title: str
     body: str
@@ -253,18 +247,6 @@ class MasteryNotesResponse(BaseModel):
 class DualNotesResponse(MasteryNotesResponse):
     gemini_summary_md: Optional[str] = ""
     openai_summary_md: Optional[str] = ""
-
-
-class RevisionSheetResponse(BaseModel):
-    chapter_id: int
-    chapter_name: str
-    subject_name: str
-    summary_md: str
-    formulas: List[str] = []
-    pitfalls: List[str] = []
-    mnemonics: List[str] = []
-    exam_questions: List[str] = []
-    generated_at: datetime
 
 
 # ---------------- STRATEGIC READINESS TRACKER SCHEMAS ---------------- #
@@ -315,26 +297,6 @@ class ApiKeyStatusResponse(BaseModel):
 class UpdateApiKeysRequest(BaseModel):
     gemini_api_key: Optional[str] = None
     openai_api_key: Optional[str] = None
-
-
-# ---------------- TUTOR CHAT SCHEMAS ---------------- #
-class TutorChatMessage(BaseModel):
-    role: str  # "user" or "assistant"
-    content: str
-
-
-class TutorChatRequest(BaseModel):
-    subject_id: Optional[int] = None
-    chapter_id: Optional[int] = None
-    message: str
-    history: Optional[List[TutorChatMessage]] = []
-    current_topic: Optional[str] = None
-
-
-class TutorChatResponse(BaseModel):
-    reply: str
-    suggested_questions: Optional[List[str]] = []
-    grounding_info: Optional[Dict[str, Any]] = None
 
 
 class BookPathAddRequest(BaseModel):

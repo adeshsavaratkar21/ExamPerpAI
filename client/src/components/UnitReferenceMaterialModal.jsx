@@ -139,7 +139,7 @@ export default function UnitReferenceMaterialModal({
         {/* Body */}
         <div className="p-5 overflow-y-auto space-y-4">
           <p className="text-xs text-gray-600 leading-relaxed font-medium">
-            Attach official lecture PPTs, professor slides, textbook PDFs, or class notes for this specific unit. The Gemini AI engine will parse the material and generate a concise <strong>1-Page Handwritten Revision Sheet</strong> strictly grounded in these sources with no out-of-syllabus fluff.
+            Attach official lecture PPTs, professor slides, textbook PDFs, or class notes for this specific unit. The Gemini AI engine will parse the material and generate comprehensive notes strictly grounded in these sources with no out-of-syllabus fluff.
           </p>
 
           {/* Upload Area */}
@@ -278,7 +278,7 @@ export default function UnitReferenceMaterialModal({
             className="px-4 py-2 rounded-xl bg-amber-400 hover:bg-amber-500 text-gray-950 font-black text-xs shadow-xs transition-all flex items-center gap-1.5 cursor-pointer"
           >
             <Sparkles className="w-3.5 h-3.5 text-gray-950" />
-            <span>Generate Grounded 1-Page Notes →</span>
+            <span>Generate Grounded Notes →</span>
           </button>
         </div>
       </div>

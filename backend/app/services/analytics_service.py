@@ -166,7 +166,7 @@ class AnalyticsService:
         # Tactical recommendation
         if len(urgent_topics) > 0:
             top_urgent = urgent_topics[0]["chapter_name"]
-            recommendation = f"Immediate action required on '{top_urgent}' ({urgent_topics[0]['weightage_percent']}% weightage). Take a targeted 10-question practice quiz and review the Dual-AI Revision Sheet today."
+            recommendation = f"Immediate action required on '{top_urgent}' ({urgent_topics[0]['weightage_percent']}% weightage). Take a targeted 10-question practice quiz and review the concept notes today."
         elif overall_readiness_index >= 80.0:
             recommendation = "Outstanding exam preparation! All high-yield topics are well secured. Take full-syllabus mock papers to lock in top grades."
         else:

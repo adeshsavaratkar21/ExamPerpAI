@@ -610,7 +610,7 @@ export default function CoursesPage({
                                 ? 'bg-emerald-100 text-emerald-900 border border-emerald-300'
                                 : 'bg-white text-gray-700 border border-gray-200 hover:border-amber-400 hover:text-amber-800'
                             }`}
-                            title="Step 2: Generate and review 1-page revision sheet"
+                            title="Step 2: Review comprehensive concept notes"
                           >
                             <Sparkles className={`w-3.5 h-3.5 ${nDone ? 'text-emerald-700' : 'text-amber-500'}`} />
                             <span>2. Notes {nDone ? '✓' : ''}</span>
