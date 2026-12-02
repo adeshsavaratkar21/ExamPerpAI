@@ -17,8 +17,7 @@ export default function QuizPage({
 }) {
   const [chapters, setChapters] = useState([]);
   const [selectedChapterId, setSelectedChapterId] = useState(initialChapterId || null);
-  const [quizMode, setQuizMode] = useState('Standard');
-  const [numQuestions, setNumQuestions] = useState(10);
+  const [numQuestions] = useState(10);
   const [activeQuiz, setActiveQuiz] = useState(null);
   const [isGenerating, setIsGenerating] = useState(false);
   const [quizHistory, setQuizHistory] = useState([]);
@@ -62,7 +61,7 @@ export default function QuizPage({
         subject_id: Number(selectedSubjectId),
         chapter_id: Number(selectedChapterId),
         num_questions: Number(numQuestions),
-        mode: quizMode
+        mode: 'Standard'
       });
       setActiveQuiz(res.data);
     } catch (err) {
@@ -95,11 +94,11 @@ export default function QuizPage({
           </span>
         </div>
 
-        {/* Configuration Selectors */}
-        <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
-          <div>
+        {/* Configuration Selectors: Topic / Chapter Selection + Quiz Start */}
+        <div className="flex flex-col sm:flex-row sm:items-end gap-4">
+          <div className="flex-1">
             <label className="block text-xs font-bold text-gray-700 mb-1.5">
-              Select Chapter
+              Select Topic / Chapter
             </label>
             <select
               value={selectedChapterId || ''}
@@ -114,26 +113,11 @@ export default function QuizPage({
             </select>
           </div>
 
-          <div>
-            <label className="block text-xs font-bold text-gray-700 mb-1.5">
-              Quiz Mode
-            </label>
-            <select
-              value={quizMode}
-              onChange={(e) => setQuizMode(e.target.value)}
-              className="w-full bg-[#F8F9FC] border border-gray-200 rounded-xl px-3.5 py-2.5 text-xs sm:text-sm font-semibold text-gray-900 focus:outline-none focus:border-gray-400"
-            >
-              <option value="Standard">Standard (PYQ + Concepts)</option>
-              <option value="PYQ-Only">PYQ Only (Actual Past Papers)</option>
-              <option value="Conceptual">Conceptual Variations & Traps</option>
-            </select>
-          </div>
-
-          <div className="flex items-end">
+          <div className="sm:w-64 shrink-0">
             <button
               onClick={handleStartQuiz}
               disabled={isGenerating || !selectedChapterId}
-              className="w-full py-2.5 px-5 rounded-full bg-accentYellow hover:bg-accentYellowHover text-gray-950 font-extrabold text-xs sm:text-sm shadow-sm transition-all disabled:opacity-50 flex items-center justify-center gap-2"
+              className="w-full py-2.5 px-6 rounded-full bg-accentYellow hover:bg-accentYellowHover text-gray-950 font-extrabold text-xs sm:text-sm shadow-sm transition-all disabled:opacity-50 flex items-center justify-center gap-2 cursor-pointer"
             >
               {isGenerating ? (
                 <>
@@ -162,6 +146,7 @@ export default function QuizPage({
       {activeQuiz ? (
         <div className="animate-fade-in">
           <QuizCard
+            key={activeQuiz.quiz_id}
             quizData={activeQuiz}
             onQuizCompleted={() => {
               if (selectedChapterId) {
@@ -210,9 +195,9 @@ export default function QuizPage({
                 className="p-3.5 rounded-2xl bg-[#F8F9FC] border border-gray-100 flex items-center justify-between gap-3 text-xs"
               >
                 <div>
-                  <p className="font-bold text-gray-900">{q.title}</p>
+                  <p className="font-bold text-gray-900">{q.title?.replace(/\s*—\s*Practice Quiz\s*\([^)]*\)/i, '') || q.title}</p>
                   <p className="text-gray-400 text-[11px] font-medium mt-0.5">
-                    Mode: {q.mode} • Date: {q.completed_at ? new Date(q.completed_at).toLocaleDateString() : 'Recent'}
+                    Attempted: {q.completed_at ? new Date(q.completed_at).toLocaleDateString() : 'Recent'}
                   </p>
                 </div>
 

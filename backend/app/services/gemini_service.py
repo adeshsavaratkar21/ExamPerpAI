@@ -177,7 +177,7 @@ CRITICAL REQUIREMENT: Every single question MUST strictly belong to the syllabus
 Generate exactly {count} multiple choice questions (MCQ). Each question must have:
 - 4 plausible, distinct options of balanced length labeled "A) ...", "B) ...", "C) ...", "D) ..."
 - Correct answer letter ("A", "B", "C", or "D")
-- Detailed step-by-step explanation why the correct answer is right and why distractors are wrong
+- Simple, beginner-friendly 1-2 sentence explanation in plain language explaining why the correct answer is right
 - Marks (1.0)
 
 Return strictly a valid JSON array:
