@@ -13,9 +13,9 @@ from app.routers import pyq, quiz, notes, analytics, books, auth, placement
 def ensure_schema_migrations():
     """Ensure newly added columns and tables are migrated without errors."""
     try:
-        Base.metadata.create_all(bind=engine)
-        with engine.begin() as conn:
-            if engine.dialect.name == "sqlite":
+        if engine.dialect.name == "sqlite":
+            Base.metadata.create_all(bind=engine)
+            with engine.begin() as conn:
                 # Check users table
                 res = conn.execute(text("PRAGMA table_info(users)")).fetchall()
                 user_cols = [r[1] for r in res]
@@ -64,24 +64,27 @@ def ensure_schema_migrations():
                 # Reset any legacy pre-completed chapters that do not meet the strict 4/4 criteria
                 conn.execute(text("UPDATE chapters SET is_completed = 0 WHERE (video_done = 0 OR notes_done = 0 OR pyq_done = 0 OR quiz_done = 0)"))
                 conn.execute(text("UPDATE quizzes SET is_completed = 0, score = 0.0, accuracy_percent = 0.0 WHERE score = 8.5 AND total_marks = 10.0"))
+        else:
+            # Fast startup path for remote PostgreSQL/Supabase: skip multi-table create_all reflection if tables already exist
+            try:
+                with engine.connect() as conn:
+                    conn.execute(text("SELECT 1 FROM subjects LIMIT 1")).fetchone()
+            except Exception:
+                Base.metadata.create_all(bind=engine)
     except Exception as err:
         print(f"[ExamPrepAI] Migration notice: {err}")
 
 
-# Run migration at load time
-ensure_schema_migrations()
-
-
 @asynccontextmanager
 async def lifespan(app: FastAPI):
-    # Initialize DB schemas and migrations on startup
+    # Initialize DB schemas and migrations once on startup
     ensure_schema_migrations()
     
     # Auto-seed sample subjects on first launch if database is clean
     db = SessionLocal()
     try:
         from app.db.models import Subject
-        if db.query(Subject).count() == 0:
+        if db.query(Subject.id).first() is None:
             print("[ExamPrepAI] Fresh database detected. Auto-seeding initial curriculum...")
             analytics.seed_demo_data(db)
     except Exception as e:
@@ -123,10 +126,6 @@ app.add_middleware(
 
 # Mount upload directory
 os.makedirs(settings.UPLOAD_DIR, exist_ok=True)
-try:
-    Base.metadata.create_all(bind=engine)
-except Exception as e:
-    print(f"[ExamPrepAI] Metadata create warning: {e}")
 
 app.mount("/uploads", StaticFiles(directory=settings.UPLOAD_DIR), name="uploads")
 

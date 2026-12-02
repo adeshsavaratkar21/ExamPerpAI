@@ -4,6 +4,7 @@ import os
 import shutil
 from typing import List, Optional, Dict, Any
 from fastapi import APIRouter, Depends, HTTPException, UploadFile, File, Form
+from sqlalchemy import func
 from sqlalchemy.orm import Session
 from app.db.database import get_db
 from app.db import models
@@ -33,16 +34,9 @@ def get_subjects(db: Session = Depends(get_db)):
             print(f"[get_subjects] Auto-seed error: {e}")
 
     results = []
+    summary_map = analytics_service.get_subjects_readiness_summary(db, [s.id for s in subjects])
     for s in subjects:
-        ch_count = len(s.chapters)
-        
-        # Calculate real uploaded papers count from database records
-        pyq_count = len(s.pyq_documents)
-        
-        # Calculate subject readiness
-        report = analytics_service.get_subject_readiness_report(db, s.id)
-        overall_readiness = report["overall_readiness_index"] if report else 0.0
-
+        sub_summary = summary_map.get(s.id, {})
         exam_scheme_parsed = None
         if s.exam_scheme:
             try:
@@ -60,9 +54,9 @@ def get_subjects(db: Session = Depends(get_db)):
             total_marks=s.total_marks,
             exam_scheme=exam_scheme_parsed,
             created_at=s.created_at,
-            chapter_count=ch_count,
-            pyq_count=pyq_count,
-            overall_readiness=overall_readiness
+            chapter_count=sub_summary.get("chapter_count", 0),
+            pyq_count=sub_summary.get("pyq_count", 0),
+            overall_readiness=sub_summary.get("overall_readiness", 0.0)
         ))
     return results
 
@@ -153,12 +147,33 @@ def get_subject_detail(subject_id: int, db: Session = Depends(get_db)):
     if not subject:
         raise HTTPException(status_code=404, detail="Subject not found")
 
-    chapters = db.query(models.Chapter).filter(models.Chapter.subject_id == subject.id).order_by(models.Chapter.order).all()
-    chapters_out = []
+    chapters = (
+        db.query(models.Chapter)
+        .filter(models.Chapter.subject_id == subject.id)
+        .order_by(models.Chapter.order)
+        .all()
+    )
+    q_counts = dict(
+        db.query(models.Question.chapter_id, func.count(models.Question.id))
+        .filter(models.Question.subject_id == subject.id)
+        .group_by(models.Question.chapter_id)
+        .all()
+    )
+    pyq_db_count = (
+        db.query(func.count(models.PYQDocument.id))
+        .filter(models.PYQDocument.subject_id == subject.id)
+        .scalar()
+        or 0
+    )
 
+    report = analytics_service.get_subject_readiness_report(db, subject.id)
+    topics_by_ch = {t["chapter_id"]: t for t in (report.get("all_topics", []) if report else [])}
+    overall_readiness = report["overall_readiness_index"] if report else 0.0
+
+    chapters_out = []
     for ch in chapters:
-        q_count = db.query(models.Question).filter(models.Question.chapter_id == ch.id).count()
-        metrics = analytics_service.calculate_chapter_metrics(db, ch.id)
+        q_count = q_counts.get(ch.id, 0)
+        topic_metrics = topics_by_ch.get(ch.id, {})
 
         topics_parsed = []
         if ch.topics:
@@ -185,21 +200,18 @@ def get_subject_detail(subject_id: int, db: Session = Depends(get_db)):
             estimated_ese_marks=ch.estimated_ese_marks or ch.weightage_marks,
             weightage_percent=ch.weightage_percent,
             topics=topics_parsed,
-            is_completed=bool(ch.is_completed),
+            is_completed=bool(topic_metrics.get("is_completed", ch.is_completed)),
             video_done=bool(getattr(ch, "video_done", False)),
             notes_done=bool(getattr(ch, "notes_done", False)),
             pyq_done=bool(getattr(ch, "pyq_done", False)),
-            quiz_done=bool(getattr(ch, "quiz_done", False)),
+            quiz_done=bool(topic_metrics.get("quiz_done", getattr(ch, "quiz_done", False))),
             reference_materials=ref_materials_parsed,
             completed_at=ch.completed_at,
             questions_count=q_count,
-            accuracy_score=metrics["accuracy"],
-            readiness_index=metrics["readiness_index"],
-            priority_level=metrics["priority_quadrant"]
+            accuracy_score=topic_metrics.get("accuracy_score", 0.0),
+            readiness_index=topic_metrics.get("readiness_index", 0.0),
+            priority_level=topic_metrics.get("priority_quadrant", "URGENT FOCUS")
         ))
-
-    report = analytics_service.get_subject_readiness_report(db, subject.id)
-    overall_readiness = report["overall_readiness_index"] if report else 0.0
 
     exam_scheme_parsed = None
     if subject.exam_scheme:
@@ -212,7 +224,7 @@ def get_subject_detail(subject_id: int, db: Session = Depends(get_db)):
     disk_count = 0
     if os.path.exists(sub_dir):
         disk_count = len([f for f in os.listdir(sub_dir) if f.lower().endswith(('.pdf', '.jpg', '.jpeg', '.png'))])
-    real_pyq_count = max(len(subject.pyq_documents), disk_count)
+    real_pyq_count = max(pyq_db_count, disk_count)
 
     return schemas.SubjectDetailResponse(
         id=subject.id,

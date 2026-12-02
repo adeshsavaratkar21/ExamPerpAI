@@ -78,7 +78,7 @@ export default function LoginPage({ onLogin }) {
     try {
       let authUser = null;
 
-      // Try contacting the backend authentication service
+      // Try contacting the backend authentication service (12s timeout so cold-start doesn't block login)
       try {
         if (mode === 'register') {
           const res = await api.register({
@@ -87,7 +87,7 @@ export default function LoginPage({ onLogin }) {
             password: password,
             program: program,
             avatar: selectedAvatar
-          });
+          }, { timeout: 12000 });
           if (res.data?.user) {
             authUser = res.data.user;
           }
@@ -96,7 +96,7 @@ export default function LoginPage({ onLogin }) {
             username: username.trim(),
             email: email.trim(),
             password: password
-          });
+          }, { timeout: 12000 });
           if (res.data?.user) {
             authUser = res.data.user;
           }

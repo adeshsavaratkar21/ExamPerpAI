@@ -57,7 +57,7 @@ export const api = {
     }
   },
   // Health & Settings
-  checkHealth: () => client.get('/health'),
+  checkHealth: (config) => client.get('/health', config),
   getApiStatus: () => client.get('/settings/status'),
   updateApiKeys: (data) => client.post('/settings/keys', data),
   seedDatabase: () => client.post('/seed'),
@@ -127,8 +127,8 @@ export const api = {
     client.delete('/books/delete', { params: { subject_code: subjectCode, filename } }),
 
   // User Authentication & Audit Logs
-  login: (data) => client.post('/auth/login', data),
-  register: (data) => client.post('/auth/register', data),
+  login: (data, config) => client.post('/auth/login', data, config),
+  register: (data, config) => client.post('/auth/register', data, config),
   getCurrentUser: () => client.get('/auth/me'),
   updateProfile: (data) => client.put('/auth/profile', data),
   getUserProgress: (email) => client.get('/auth/progress', { params: { email } }),

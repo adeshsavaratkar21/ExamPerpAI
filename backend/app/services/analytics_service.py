@@ -1,9 +1,66 @@
 from typing import List, Dict, Any, Optional
+from sqlalchemy import func
 from sqlalchemy.orm import Session
 from app.db import models
 
 
 class AnalyticsService:
+    @staticmethod
+    def _compute_metrics_from_data(chapter: models.Chapter, completed_quizzes: List[models.Quiz]) -> Dict[str, Any]:
+        """Compute readiness metrics for a chapter from preloaded quiz records without extra DB queries."""
+        quiz_count = len(completed_quizzes)
+        if quiz_count > 0:
+            total_score = sum(q.score for q in completed_quizzes)
+            total_possible = sum(q.total_marks for q in completed_quizzes)
+            accuracy = round((total_score / total_possible) * 100, 1) if total_possible > 0 else 0.0
+            quiz_done = True
+        else:
+            accuracy = 0.0
+            quiz_done = bool(getattr(chapter, "quiz_done", False))
+
+        video_done = bool(getattr(chapter, "video_done", False))
+        notes_done = bool(getattr(chapter, "notes_done", False))
+        pyq_done = bool(getattr(chapter, "pyq_done", False))
+
+        steps_done = sum(1 for s in (video_done, notes_done, pyq_done, quiz_done) if s)
+        is_fully_completed = bool(video_done and notes_done and pyq_done and quiz_done)
+
+        # Accuracy contributes 65%, 4-step completion bonus contributes 25%, quiz repetition contributes 10%
+        completion_bonus = (steps_done / 4.0) * 25.0
+        repetition_bonus = min(quiz_count * 5.0, 10.0)
+        readiness_index = min(100.0, round((accuracy * 0.65) + completion_bonus + repetition_bonus, 1))
+
+        is_high_weightage = (chapter.weightage_percent >= 15.0) or (chapter.weightage_marks >= 15.0)
+        is_high_accuracy = accuracy >= 70.0
+
+        if is_high_weightage and not is_high_accuracy:
+            priority_quadrant = "URGENT FOCUS"
+            reason = f"High exam weightage ({chapter.weightage_percent}%), currently at {steps_done}/4 steps. Complete video, notes, PYQs and quiz!"
+        elif is_high_weightage and is_high_accuracy:
+            priority_quadrant = "STRENGTH"
+            reason = f"Excellent mastery ({accuracy}% accuracy) in a high-yield topic ({chapter.weightage_percent}% weightage)."
+        elif not is_high_weightage and not is_high_accuracy:
+            priority_quadrant = "REVIEW LATER"
+            reason = f"Lower weightage ({chapter.weightage_percent}%). Focus on high-yield chapters first before revising."
+        else:
+            priority_quadrant = "MAINTAIN"
+            reason = f"Good grasp ({accuracy}% accuracy) on a low-weightage chapter ({chapter.weightage_percent}%)."
+
+        return {
+            "accuracy": accuracy,
+            "readiness_index": readiness_index,
+            "quiz_count": quiz_count,
+            "video_done": video_done,
+            "notes_done": notes_done,
+            "pyq_done": pyq_done,
+            "quiz_done": quiz_done,
+            "steps_done": steps_done,
+            "total_steps": 4,
+            "is_completed": is_fully_completed,
+            "priority_quadrant": priority_quadrant,
+            "reason": reason
+        }
+
     @staticmethod
     def calculate_chapter_metrics(db: Session, chapter_id: int, commit: bool = True) -> Dict[str, Any]:
         """
@@ -31,110 +88,156 @@ class AnalyticsService:
                 "reason": "Chapter not found."
             }
 
-        # Fetch completed quizzes for this chapter
         quizzes = db.query(models.Quiz).filter(
             models.Quiz.chapter_id == chapter_id,
             models.Quiz.is_completed == True
         ).all()
 
-        quiz_count = len(quizzes)
-        if quiz_count > 0:
-            total_score = sum(q.score for q in quizzes)
-            total_possible = sum(q.total_marks for q in quizzes)
-            accuracy = round((total_score / total_possible) * 100, 1) if total_possible > 0 else 0.0
-            # A completed quiz automatically marks quiz_done = True
-            chapter.quiz_done = True
-        else:
-            accuracy = 0.0
-
-        video_done = bool(getattr(chapter, "video_done", False))
-        notes_done = bool(getattr(chapter, "notes_done", False))
-        pyq_done = bool(getattr(chapter, "pyq_done", False))
-        quiz_done = bool(getattr(chapter, "quiz_done", False))
-
-        steps_done = sum([1 for s in [video_done, notes_done, pyq_done, quiz_done] if s])
-
-        # Strict 4-step completion: A chapter is ONLY complete when all 4 parts are finished!
-        is_fully_completed = bool(video_done and notes_done and pyq_done and quiz_done)
-        chapter.is_completed = is_fully_completed
-
-        # Readiness Index Calculation:
-        # Accuracy contributes 65%, 4-step completion bonus contributes 25%, quiz repetition contributes 10%
-        completion_bonus = (steps_done / 4.0) * 25.0
-        repetition_bonus = min(quiz_count * 5.0, 10.0)
-        readiness_index = min(100.0, round((accuracy * 0.65) + completion_bonus + repetition_bonus, 1))
-
-        # Quadrant Categorization
-        is_high_weightage = (chapter.weightage_percent >= 15.0) or (chapter.weightage_marks >= 15.0)
-        is_high_accuracy = accuracy >= 70.0
-
-        if is_high_weightage and not is_high_accuracy:
-            priority_quadrant = "URGENT FOCUS"
-            reason = f"High exam weightage ({chapter.weightage_percent}%), currently at {steps_done}/4 steps. Complete video, notes, PYQs and quiz!"
-        elif is_high_weightage and is_high_accuracy:
-            priority_quadrant = "STRENGTH"
-            reason = f"Excellent mastery ({accuracy}% accuracy) in a high-yield topic ({chapter.weightage_percent}% weightage)."
-        elif not is_high_weightage and not is_high_accuracy:
-            priority_quadrant = "REVIEW LATER"
-            reason = f"Lower weightage ({chapter.weightage_percent}%). Focus on high-yield chapters first before revising."
-        else:
-            priority_quadrant = "MAINTAIN"
-            reason = f"Good grasp ({accuracy}% accuracy) on a low-weightage chapter ({chapter.weightage_percent}%)."
+        metrics = AnalyticsService._compute_metrics_from_data(chapter, quizzes)
+        chapter.quiz_done = metrics["quiz_done"]
+        chapter.is_completed = metrics["is_completed"]
 
         # Save/update cache in ReadinessMetric model
         metric = db.query(models.ReadinessMetric).filter(models.ReadinessMetric.chapter_id == chapter_id).first()
         if not metric:
             metric = models.ReadinessMetric(
                 chapter_id=chapter_id,
-                accuracy_score=accuracy,
-                quiz_count=quiz_count,
-                readiness_index=readiness_index,
-                priority_level=priority_quadrant
+                accuracy_score=metrics["accuracy"],
+                quiz_count=metrics["quiz_count"],
+                readiness_index=metrics["readiness_index"],
+                priority_level=metrics["priority_quadrant"]
             )
             db.add(metric)
         else:
-            metric.accuracy_score = accuracy
-            metric.quiz_count = quiz_count
-            metric.readiness_index = readiness_index
-            metric.priority_level = priority_quadrant
-        
+            metric.accuracy_score = metrics["accuracy"]
+            metric.quiz_count = metrics["quiz_count"]
+            metric.readiness_index = metrics["readiness_index"]
+            metric.priority_level = metrics["priority_quadrant"]
+
         if commit:
             db.commit()
 
-        return {
-            "accuracy": accuracy,
-            "readiness_index": readiness_index,
-            "quiz_count": quiz_count,
-            "video_done": video_done,
-            "notes_done": notes_done,
-            "pyq_done": pyq_done,
-            "quiz_done": quiz_done,
-            "steps_done": steps_done,
-            "total_steps": 4,
-            "is_completed": is_fully_completed,
-            "priority_quadrant": priority_quadrant,
-            "reason": reason
-        }
+        return metrics
+
+    @staticmethod
+    def get_subjects_readiness_summary(db: Session, subject_ids: List[int]) -> Dict[int, Dict[str, Any]]:
+        """
+        Bulk-computes chapter counts, PYQ counts, and overall readiness for all subjects
+        using only 3 bulk queries (eliminates N+1 round-trips).
+        """
+        if not subject_ids:
+            return {}
+
+        chapters = db.query(models.Chapter).filter(models.Chapter.subject_id.in_(subject_ids)).all()
+        pyq_rows = (
+            db.query(models.PYQDocument.subject_id, func.count(models.PYQDocument.id))
+            .filter(models.PYQDocument.subject_id.in_(subject_ids))
+            .group_by(models.PYQDocument.subject_id)
+            .all()
+        )
+        completed_quizzes = (
+            db.query(models.Quiz.chapter_id, models.Quiz.score, models.Quiz.total_marks)
+            .filter(models.Quiz.subject_id.in_(subject_ids), models.Quiz.is_completed == True)
+            .all()
+        )
+
+        pyq_counts = {sid: cnt for sid, cnt in pyq_rows}
+        quizzes_by_ch: Dict[int, List[Any]] = {}
+        for q in completed_quizzes:
+            quizzes_by_ch.setdefault(q.chapter_id, []).append(q)
+
+        chapters_by_sub: Dict[int, List[models.Chapter]] = {sid: [] for sid in subject_ids}
+        for ch in chapters:
+            chapters_by_sub.setdefault(ch.subject_id, []).append(ch)
+
+        summary: Dict[int, Dict[str, Any]] = {}
+        for sid in subject_ids:
+            sub_chapters = chapters_by_sub.get(sid, [])
+            total_weightage = sum(ch.weightage_percent for ch in sub_chapters) or 100.0
+            weighted_readiness_sum = 0.0
+            for ch in sub_chapters:
+                metrics = AnalyticsService._compute_metrics_from_data(ch, quizzes_by_ch.get(ch.id, []))
+                weighted_readiness_sum += (ch.weightage_percent / total_weightage) * metrics["readiness_index"]
+            summary[sid] = {
+                "chapter_count": len(sub_chapters),
+                "pyq_count": pyq_counts.get(sid, 0),
+                "overall_readiness": round(weighted_readiness_sum, 1),
+            }
+        return summary
 
     @staticmethod
     def get_subject_readiness_report(db: Session, subject_id: int) -> Dict[str, Any]:
         """
-        Generates the full Strategic Exam Readiness Report across all chapters.
+        Generates the full Strategic Exam Readiness Report across all chapters using bulk queries.
         """
         subject = db.query(models.Subject).filter(models.Subject.id == subject_id).first()
         if not subject:
             return None
 
-        chapters = db.query(models.Chapter).filter(models.Chapter.subject_id == subject_id).order_by(models.Chapter.order).all()
-        
+        chapters = (
+            db.query(models.Chapter)
+            .filter(models.Chapter.subject_id == subject_id)
+            .order_by(models.Chapter.order)
+            .all()
+        )
+
+        ch_ids = [ch.id for ch in chapters]
+        quizzes_by_ch: Dict[int, List[models.Quiz]] = {}
+        metrics_by_ch: Dict[int, models.ReadinessMetric] = {}
+        if ch_ids:
+            completed_quizzes = (
+                db.query(models.Quiz)
+                .filter(models.Quiz.chapter_id.in_(ch_ids), models.Quiz.is_completed == True)
+                .all()
+            )
+            for q in completed_quizzes:
+                quizzes_by_ch.setdefault(q.chapter_id, []).append(q)
+
+            existing_metrics = (
+                db.query(models.ReadinessMetric)
+                .filter(models.ReadinessMetric.chapter_id.in_(ch_ids))
+                .all()
+            )
+            metrics_by_ch = {m.chapter_id: m for m in existing_metrics}
+
         all_topics = []
         urgent_topics = []
         weighted_readiness_sum = 0.0
         total_weightage = sum(ch.weightage_percent for ch in chapters) or 100.0
+        dirty = False
 
         for ch in chapters:
-            metrics = AnalyticsService.calculate_chapter_metrics(db, ch.id, commit=False)
-            
+            metrics = AnalyticsService._compute_metrics_from_data(ch, quizzes_by_ch.get(ch.id, []))
+
+            if bool(ch.quiz_done) != metrics["quiz_done"]:
+                ch.quiz_done = metrics["quiz_done"]
+                dirty = True
+            if bool(ch.is_completed) != metrics["is_completed"]:
+                ch.is_completed = metrics["is_completed"]
+                dirty = True
+
+            cached_metric = metrics_by_ch.get(ch.id)
+            if not cached_metric:
+                db.add(models.ReadinessMetric(
+                    chapter_id=ch.id,
+                    accuracy_score=metrics["accuracy"],
+                    quiz_count=metrics["quiz_count"],
+                    readiness_index=metrics["readiness_index"],
+                    priority_level=metrics["priority_quadrant"]
+                ))
+                dirty = True
+            elif (
+                cached_metric.accuracy_score != metrics["accuracy"]
+                or cached_metric.quiz_count != metrics["quiz_count"]
+                or cached_metric.readiness_index != metrics["readiness_index"]
+                or cached_metric.priority_level != metrics["priority_quadrant"]
+            ):
+                cached_metric.accuracy_score = metrics["accuracy"]
+                cached_metric.quiz_count = metrics["quiz_count"]
+                cached_metric.readiness_index = metrics["readiness_index"]
+                cached_metric.priority_level = metrics["priority_quadrant"]
+                dirty = True
+
             topic_data = {
                 "chapter_id": ch.id,
                 "chapter_name": ch.name,
@@ -149,7 +252,7 @@ class AnalyticsService:
                 "quiz_done": metrics.get("quiz_done", False),
                 "steps_done": metrics.get("steps_done", 0),
                 "total_steps": 4,
-                "is_completed": ch.is_completed,
+                "is_completed": metrics["is_completed"],
                 "priority_quadrant": metrics["priority_quadrant"],
                 "reason": metrics["reason"]
             }
@@ -158,11 +261,11 @@ class AnalyticsService:
             if metrics["priority_quadrant"] == "URGENT FOCUS":
                 urgent_topics.append(topic_data)
 
-            # Weight contribution to total readiness
             fraction = (ch.weightage_percent / total_weightage)
             weighted_readiness_sum += fraction * metrics["readiness_index"]
 
-        db.commit()
+        if dirty:
+            db.commit()
 
         overall_readiness_index = round(weighted_readiness_sum, 1)
 

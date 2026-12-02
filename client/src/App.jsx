@@ -55,6 +55,7 @@ export default function App() {
 
   const [initialLoading, setInitialLoading] = useState(true);
   const [initialError, setInitialError] = useState(null);
+  const [wakingUpBackend, setWakingUpBackend] = useState(false);
 
   // Guarantee clean light mode with no dark/tactical classes
   useEffect(() => {
@@ -168,32 +169,48 @@ export default function App() {
     }
   };
 
-  // Fetch subjects and API status on launch
+  // Fetch subjects and API status on launch (with automatic cold-start retry)
   const loadInitialData = async () => {
     setInitialLoading(true);
     setInitialError(null);
+    const wakeTimer = setTimeout(() => setWakingUpBackend(true), 3500);
+    const maxAttempts = 3;
+
     try {
-      const [subjectsRes, statusRes] = await Promise.all([
-        api.getSubjects(),
-        api.getApiStatus()
-      ]);
+      let lastErr = null;
+      for (let attempt = 1; attempt <= maxAttempts; attempt++) {
+        try {
+          const [subjectsRes, statusRes] = await Promise.all([
+            api.getSubjects(),
+            api.getApiStatus()
+          ]);
 
-      const subList = Array.isArray(subjectsRes.data) ? subjectsRes.data : [];
-      setSubjects(subList);
-      if (subList.length > 0) {
-        setSelectedSubjectId(prev => prev || subList[0].id);
+          const subList = Array.isArray(subjectsRes.data) ? subjectsRes.data : [];
+          setSubjects(subList);
+          if (subList.length > 0) {
+            setSelectedSubjectId(prev => prev || subList[0].id);
+          }
+          setApiStatus(statusRes.data);
+          return;
+        } catch (err) {
+          lastErr = err;
+          const status = err?.response?.status;
+          const isRetryable = !status || status >= 500 || err.code === 'ECONNABORTED';
+          if (attempt < maxAttempts && isRetryable) {
+            setWakingUpBackend(true);
+            await new Promise(resolve => setTimeout(resolve, 2500));
+            continue;
+          }
+          throw err;
+        }
       }
-      setApiStatus(statusRes.data);
-
-      if (subList.length > 0) {
-        api.getReadinessReport(subList[0].id)
-          .then(r => setUrgentTopicsCount(r.data?.urgent_topics?.length || 0))
-          .catch(() => {});
-      }
+      if (lastErr) throw lastErr;
     } catch (err) {
       console.error('Failed to load initial data:', err);
       setInitialError(err.message || 'Unable to connect to backend server');
     } finally {
+      clearTimeout(wakeTimer);
+      setWakingUpBackend(false);
       setInitialLoading(false);
     }
   };
@@ -249,7 +266,9 @@ export default function App() {
     }
 
     restoreUserProgress(user);
-    loadInitialData();
+    if (subjects.length === 0 && !initialLoading) {
+      loadInitialData();
+    }
   };
 
   const handleLogout = () => {
@@ -315,8 +334,10 @@ export default function App() {
                 setSelectedSubjectId={setSelectedSubjectId}
                 subjects={subjects}
                 initialLoading={initialLoading}
+                wakingUpBackend={wakingUpBackend}
                 initialError={initialError}
                 onRetryInitial={loadInitialData}
+                onReadinessLoaded={(data) => setUrgentTopicsCount(data?.urgent_topics?.length || 0)}
                 onNavigateTab={setCurrentTab}
                 onLaunchQuizForChapter={handleLaunchQuizForChapter}
                 onViewNotesForChapter={handleViewNotesForChapter}

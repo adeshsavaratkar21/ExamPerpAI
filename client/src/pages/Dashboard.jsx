@@ -25,8 +25,10 @@ export default function Dashboard({
   setSelectedSubjectId,
   subjects = [], 
   initialLoading = false,
+  wakingUpBackend = false,
   initialError = null,
   onRetryInitial,
+  onReadinessLoaded,
   onNavigateTab,
   onLaunchQuizForChapter,
   onViewNotesForChapter
@@ -42,7 +44,10 @@ export default function Dashboard({
 
     setLoading(true);
     api.getReadinessReport(selectedSubjectId)
-      .then(res => setReadinessData(res.data))
+      .then(res => {
+        setReadinessData(res.data);
+        if (onReadinessLoaded) onReadinessLoaded(res.data);
+      })
       .catch(err => console.error('Failed to load dashboard:', err))
       .finally(() => setLoading(false));
   }, [selectedSubjectId]);
@@ -50,9 +55,18 @@ export default function Dashboard({
   if (initialLoading && subjects.length === 0) {
     return (
       <div className="flex items-center justify-center min-h-[400px]">
-        <div className="flex flex-col items-center gap-3">
+        <div className="flex flex-col items-center gap-3 text-center max-w-sm px-4">
           <div className="w-8 h-8 rounded-full border-4 border-gray-200 border-t-amber-500 animate-spin" />
-          <p className="text-xs font-semibold text-gray-500">Connecting to ExamPrep backend...</p>
+          <p className="text-xs font-semibold text-gray-700">
+            {wakingUpBackend
+              ? "Waking up cloud backend server..."
+              : "Connecting to ExamPrep backend..."}
+          </p>
+          {wakingUpBackend && (
+            <p className="text-[11px] text-gray-400 leading-relaxed">
+              Render free tier spins down when idle and takes ~20–30s on first request. Hang tight, retrying automatically.
+            </p>
+          )}
         </div>
       </div>
     );
@@ -71,16 +85,18 @@ export default function Dashboard({
             </h3>
             <p className="text-xs text-gray-500 mt-1 leading-relaxed">
               {initialError 
-                ? `Connection error: ${initialError}. Please ensure the backend service is running.`
+                ? `Connection error: ${initialError}. If the server just finished waking up, click retry below.`
                 : "Your database is connected. Click below to load the official Semester 5 curriculum, unit marking schemes, and question banks."}
             </p>
           </div>
           <button
             onClick={async () => {
-              try {
-                await api.seedDatabase();
-              } catch (e) {
-                console.error(e);
+              if (!initialError) {
+                try {
+                  await api.seedDatabase();
+                } catch (e) {
+                  console.error(e);
+                }
               }
               if (onRetryInitial) onRetryInitial();
             }}
