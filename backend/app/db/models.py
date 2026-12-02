@@ -199,17 +199,3 @@ class UserLoginHistory(Base):
     login_time = Column(DateTime, default=datetime.datetime.utcnow)
 
     user = relationship("User", back_populates="login_history")
-
-
-class StudyActivityLog(Base):
-    __tablename__ = "study_activity_logs"
-
-    id = Column(Integer, primary_key=True, index=True)
-    subject_id = Column(Integer, ForeignKey("subjects.id", ondelete="CASCADE"), nullable=True, index=True)
-    chapter_id = Column(Integer, ForeignKey("chapters.id", ondelete="SET NULL"), nullable=True, index=True)
-    activity_type = Column(String(50), nullable=False, default="Topic")
-    title = Column(String(300), nullable=False)
-    details = Column(Text, nullable=True)
-    status = Column(String(50), default="Completed")
-    logged_date = Column(String(20), nullable=False, index=True)
-    created_at = Column(DateTime, default=datetime.datetime.utcnow)

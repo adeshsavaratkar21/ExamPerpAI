@@ -99,13 +99,8 @@ export const api = {
   getMarkdownExportUrl: (chapterId) => `${API_BASE_URL}/notes/export/markdown/${chapterId}`,
   getPdfExportUrl: (chapterId) => `${API_BASE_URL}/notes/export/pdf/${chapterId}`,
 
-  // Strategic Exam Readiness Tracker & Activity Log
+  // Strategic Exam Readiness Report
   getReadinessReport: (subjectId) => client.get(`/analytics/subject/${subjectId}`),
-  updateWeightage: (data) => client.post('/analytics/weightage', data),
-  getActivityLogs: (subjectId = null) =>
-    client.get('/analytics/activity-log', { params: subjectId ? { subject_id: subjectId } : {} }),
-  createActivityLog: (data) => client.post('/analytics/activity-log', data),
-  deleteActivityLog: (id) => client.delete(`/analytics/activity-log/${id}`),
   toggleChapterComplete: (chapterId) => client.post(`/syllabus/chapter/${chapterId}/toggle-complete`),
   getChapterYouTubeLectures: (chapterId) => client.get(`/syllabus/chapter/${chapterId}/youtube-lectures`),
   updateChapterProgress: (chapterId, data) => client.post(`/syllabus/chapter/${chapterId}/progress`, data),

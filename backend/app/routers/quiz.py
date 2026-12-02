@@ -224,19 +224,7 @@ def submit_quiz(payload: schemas.QuizSubmitRequest, db: Session = Depends(get_db
             ch.completed_at = datetime.datetime.utcnow()
 
     # Recalculate chapter metrics and strategic readiness
-    updated_metrics = analytics_service.calculate_chapter_metrics(db, quiz.chapter_id, commit=False)
-
-    # Record dated quiz attempt in study activity log
-    analytics_service.log_activity(
-        db=db,
-        subject_id=quiz.subject_id,
-        chapter_id=quiz.chapter_id,
-        activity_type="Quiz",
-        title=ch.name if ch else quiz.title,
-        details=f"Scored {total_score} / {total_marks} Marks ({accuracy_pct}%)",
-        status=f"{accuracy_pct}% Accuracy",
-        commit=False
-    )
+    updated_metrics = analytics_service.calculate_chapter_metrics(db, quiz.chapter_id)
 
     db.commit()
 

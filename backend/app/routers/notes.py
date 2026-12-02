@@ -299,17 +299,7 @@ async def generate_mastery_notes(
     chapter.is_completed = is_fully_done
     if is_fully_done and not chapter.completed_at:
         chapter.completed_at = datetime.datetime.utcnow()
-    analytics_service.calculate_chapter_metrics(db, chapter.id, commit=False)
-    analytics_service.log_activity(
-        db=db,
-        subject_id=chapter.subject_id,
-        chapter_id=chapter.id,
-        activity_type="Notes",
-        title=chapter.name,
-        details="Generated and reviewed mastery revision notes",
-        status="Completed",
-        commit=False
-    )
+    analytics_service.calculate_chapter_metrics(db, chapter.id)
 
     db.commit()
 
@@ -349,17 +339,7 @@ def mark_module_complete(chapter_id: int, db: Session = Depends(get_db)):
     elif not is_fully_done:
         chapter.completed_at = None
 
-    analytics_service.calculate_chapter_metrics(db, chapter.id, commit=False)
-    analytics_service.log_activity(
-        db=db,
-        subject_id=chapter.subject_id,
-        chapter_id=chapter.id,
-        activity_type="Notes",
-        title=chapter.name,
-        details="Marked chapter revision notes as completed",
-        status="Completed",
-        commit=False
-    )
+    analytics_service.calculate_chapter_metrics(db, chapter.id)
     db.commit()
 
     return {

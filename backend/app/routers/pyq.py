@@ -868,17 +868,7 @@ def mark_chapter_pyq_practiced(chapter_id: int, db: Session = Depends(get_db)):
         ch.completed_at = datetime.datetime.utcnow()
 
     from app.services.analytics_service import analytics_service
-    updated_metrics = analytics_service.calculate_chapter_metrics(db, chapter_id, commit=False)
-    analytics_service.log_activity(
-        db=db,
-        subject_id=ch.subject_id,
-        chapter_id=ch.id,
-        activity_type="PYQ",
-        title=ch.name,
-        details="Practiced past university question bank for this unit",
-        status="Completed",
-        commit=False
-    )
+    updated_metrics = analytics_service.calculate_chapter_metrics(db, chapter_id)
     db.commit()
 
     return {

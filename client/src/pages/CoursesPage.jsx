@@ -222,16 +222,6 @@ export default function CoursesPage({
               <span>Full Course Playlist</span>
             </button>
             <button
-              onClick={() => {
-                if (setSelectedSubjectId) setSelectedSubjectId(activeFolderId);
-                onNavigateTab('readiness');
-              }}
-              className="px-3.5 py-2 rounded-2xl bg-white border border-gray-200/90 text-gray-700 font-bold text-xs hover:bg-gray-50 shadow-2xs transition-colors flex items-center gap-1.5"
-            >
-              <Target className="w-3.5 h-3.5 text-[#6D9773]" />
-              Readiness Matrix
-            </button>
-            <button
               onClick={() => setIsBooksModalOpen(true)}
               className="px-3.5 py-2 rounded-2xl bg-[#FFBA00] text-[#0C3B2E] font-black text-xs hover:bg-[#E5A700] shadow-sm transition-all hover:scale-105 active:scale-95 flex items-center gap-1.5 cursor-pointer"
               title="Official College Prescribed Reference Textbooks & Lecture PPTs"

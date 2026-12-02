@@ -4,7 +4,6 @@ import {
   Layers, 
   HelpCircle, 
   FileText, 
-  Target, 
   Sparkles, 
   Settings, 
   Cpu, 
@@ -31,7 +30,6 @@ export default function Navbar({
     { id: 'pyq', label: 'PYQ Hub', icon: BookOpen },
     { id: 'quiz', label: 'Daily Quiz', icon: HelpCircle },
     { id: 'notes', label: 'Notes', icon: FileText },
-    { id: 'readiness', label: 'Readiness Tracker', icon: Target },
   ];
 
   return (

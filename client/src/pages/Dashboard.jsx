@@ -3,7 +3,6 @@ import {
   Folder, 
   HelpCircle, 
   FileText, 
-  Target, 
   ArrowUpRight, 
   ArrowDownRight, 
   Clock, 
@@ -154,13 +153,6 @@ export default function Dashboard({
                 View All Courses & Marking Scheme →
               </button>
               <button
-                onClick={() => onNavigateTab('readiness')}
-                className="px-4 py-2 rounded-xl bg-white border border-[#6D9773]/30 text-[#0C3B2E] font-bold text-xs hover:bg-[#F4F7F5] shadow-2xs transition-all flex items-center gap-1.5"
-              >
-                <Target className="w-3.5 h-3.5 text-[#6D9773]" />
-                Readiness Matrix
-              </button>
-              <button
                 onClick={() => onNavigateTab('placement')}
                 className="px-4 py-2 rounded-xl bg-[#FFBA00] hover:bg-[#E5A700] text-[#0C3B2E] font-black text-xs shadow-2xs transition-all flex items-center gap-1.5"
               >
@@ -263,7 +255,7 @@ export default function Dashboard({
           <div className="flex items-center gap-3 text-xs font-semibold text-gray-400">
             <span>Today ▾</span>
             <button 
-              onClick={() => onNavigateTab('readiness')}
+              onClick={() => onNavigateTab('courses')}
               className="text-gray-900 font-bold hover:underline flex items-center gap-0.5"
             >
               Add new +

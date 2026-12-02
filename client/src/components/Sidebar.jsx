@@ -4,7 +4,6 @@ import {
   FolderGit2, 
   HelpCircle, 
   FileText, 
-  Target, 
   BookOpen, 
   Settings, 
   Edit3,
@@ -35,7 +34,6 @@ export default function Sidebar({
     { id: 'placement', label: 'DSA & Placement', icon: Briefcase },
     { id: 'quiz', label: 'Daily Quiz', icon: HelpCircle, badge: urgentCount > 0 ? `${urgentCount}` : null },
     { id: 'notes', label: 'Notes', icon: FileText },
-    { id: 'readiness', label: 'Readiness Tracker', icon: Target },
     { id: 'pyq', label: 'PYQ Papers', icon: BookOpen },
   ];
 

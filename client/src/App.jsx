@@ -7,7 +7,6 @@ import CoursesPage from './pages/CoursesPage';
 import FileUploader from './components/FileUploader';
 import QuizPage from './pages/QuizPage';
 import NotesPage from './pages/NotesPage';
-import SyllabusPage from './pages/SyllabusPage';
 import SettingsModal from './components/SettingsModal';
 import ProfileModal from './components/ProfileModal';
 import LoginPage from './pages/LoginPage';
@@ -378,16 +377,6 @@ export default function App() {
                 subjects={subjects}
                 initialChapterId={activeChapterForNotes}
                 onNavigateToQuiz={handleLaunchQuizForChapter}
-              />
-            )}
-
-            {currentTab === 'readiness' && (
-              <SyllabusPage
-                selectedSubjectId={selectedSubjectId}
-                subjects={subjects}
-                onNavigateToQuiz={handleLaunchQuizForChapter}
-                onNavigateToNotes={handleViewNotesForChapter}
-                refreshSubjects={loadInitialData}
               />
             )}
 

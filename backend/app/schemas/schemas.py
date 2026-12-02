@@ -378,28 +378,3 @@ class UserLoginHistoryResponse(BaseModel):
 
     class Config:
         from_attributes = True
-
-
-# ---------------- STUDY ACTIVITY LOG SCHEMAS ---------------- #
-class StudyActivityCreate(BaseModel):
-    subject_id: Optional[int] = None
-    chapter_id: Optional[int] = None
-    activity_type: str = "Topic"
-    title: str
-    details: Optional[str] = ""
-    status: Optional[str] = "Completed"
-    logged_date: Optional[str] = None  # YYYY-MM-DD
-
-
-class StudyActivityResponse(BaseModel):
-    id: int
-    subject_id: Optional[int] = None
-    subject_code: str = "GEN"
-    subject_name: str = "General"
-    chapter_id: Optional[int] = None
-    activity_type: str
-    title: str
-    details: str
-    status: str
-    logged_date: str
-    created_at: datetime

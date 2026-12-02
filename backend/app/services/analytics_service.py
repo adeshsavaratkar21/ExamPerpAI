@@ -1,14 +1,7 @@
-import datetime
 from typing import List, Dict, Any, Optional
 from sqlalchemy import func
 from sqlalchemy.orm import Session
 from app.db import models
-
-IST_TZ = datetime.timezone(datetime.timedelta(hours=5, minutes=30))
-
-
-def _today_ist() -> str:
-    return datetime.datetime.now(IST_TZ).strftime("%Y-%m-%d")
 
 
 class AnalyticsService:
@@ -300,118 +293,6 @@ class AnalyticsService:
             "all_topics": all_topics,
             "recommendation": recommendation
         }
-
-    @staticmethod
-    def log_activity(
-        db: Session,
-        subject_id: Optional[int],
-        chapter_id: Optional[int],
-        activity_type: str,
-        title: str,
-        details: str = "",
-        status: str = "Completed",
-        logged_date: Optional[str] = None,
-        commit: bool = False
-    ) -> models.StudyActivityLog:
-        """Persist a dated study, module, or quiz activity entry."""
-        clean_date = (logged_date or "").strip() or _today_ist()
-        entry = models.StudyActivityLog(
-            subject_id=subject_id,
-            chapter_id=chapter_id,
-            activity_type=activity_type,
-            title=title[:300],
-            details=details,
-            status=status[:50],
-            logged_date=clean_date[:20],
-            created_at=datetime.datetime.utcnow(),
-        )
-        db.add(entry)
-        if commit:
-            db.commit()
-            db.refresh(entry)
-        return entry
-
-    @staticmethod
-    def get_activity_logs(db: Session, subject_id: Optional[int] = None, limit: int = 200) -> List[Dict[str, Any]]:
-        """Return date-ordered study activity entries across all subjects (or filtered by subject)."""
-        if db.query(models.StudyActivityLog.id).first() is None:
-            # One-time backfill from existing completed quizzes and completed chapters
-            chapters_map = {c.id: c for c in db.query(models.Chapter).all()}
-            completed_quizzes = (
-                db.query(models.Quiz)
-                .filter(models.Quiz.is_completed == True)
-                .order_by(models.Quiz.completed_at.desc())
-                .all()
-            )
-            created_any = False
-            for q in completed_quizzes:
-                ch = chapters_map.get(q.chapter_id)
-                q_date = (
-                    q.completed_at.replace(tzinfo=datetime.timezone.utc).astimezone(IST_TZ).strftime("%Y-%m-%d")
-                    if q.completed_at
-                    else _today_ist()
-                )
-                db.add(models.StudyActivityLog(
-                    subject_id=q.subject_id,
-                    chapter_id=q.chapter_id,
-                    activity_type="Quiz",
-                    title=ch.name if ch else q.title,
-                    details=f"Scored {q.score} / {q.total_marks} Marks ({q.accuracy_percent}%)",
-                    status=f"{q.accuracy_percent}% Accuracy",
-                    logged_date=q_date,
-                    created_at=q.completed_at or datetime.datetime.utcnow(),
-                ))
-                created_any = True
-
-            for ch in chapters_map.values():
-                if ch.is_completed:
-                    c_date = (
-                        ch.completed_at.replace(tzinfo=datetime.timezone.utc).astimezone(IST_TZ).strftime("%Y-%m-%d")
-                        if ch.completed_at
-                        else _today_ist()
-                    )
-                    db.add(models.StudyActivityLog(
-                        subject_id=ch.subject_id,
-                        chapter_id=ch.id,
-                        activity_type="Module",
-                        title=ch.name,
-                        details="Completed full module (Video, Notes, PYQs & Quiz)",
-                        status="Completed",
-                        logged_date=c_date,
-                        created_at=ch.completed_at or datetime.datetime.utcnow(),
-                    ))
-                    created_any = True
-            if created_any:
-                db.commit()
-
-        subjects_map = {s.id: s for s in db.query(models.Subject).all()}
-        query = db.query(models.StudyActivityLog)
-        if subject_id is not None:
-            query = query.filter(models.StudyActivityLog.subject_id == subject_id)
-
-        rows = (
-            query.order_by(models.StudyActivityLog.logged_date.desc(), models.StudyActivityLog.created_at.desc())
-            .limit(limit)
-            .all()
-        )
-
-        out = []
-        for row in rows:
-            sub = subjects_map.get(row.subject_id)
-            out.append({
-                "id": row.id,
-                "subject_id": row.subject_id,
-                "subject_code": sub.code if sub and sub.code else "GEN",
-                "subject_name": sub.name if sub else "General",
-                "chapter_id": row.chapter_id,
-                "activity_type": row.activity_type,
-                "title": row.title,
-                "details": row.details or "",
-                "status": row.status or "Completed",
-                "logged_date": row.logged_date,
-                "created_at": row.created_at,
-            })
-        return out
 
 
 analytics_service = AnalyticsService()
