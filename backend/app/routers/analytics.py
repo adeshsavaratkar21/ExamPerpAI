@@ -285,6 +285,68 @@ def update_weightage_distribution(
     return analytics_service.get_subject_readiness_report(db, payload.subject_id)
 
 
+@router.get("/analytics/activity-log", response_model=List[schemas.StudyActivityResponse])
+def get_study_activity_log(
+    subject_id: Optional[int] = None,
+    limit: int = 200,
+    db: Session = Depends(get_db)
+):
+    """
+    Returns date-wise study activity (topics, modules, quizzes, notes, PYQs, videos)
+    across all subjects or filtered by a single subject.
+    """
+    return analytics_service.get_activity_logs(db, subject_id=subject_id, limit=limit)
+
+
+@router.post("/analytics/activity-log", response_model=schemas.StudyActivityResponse)
+def create_study_activity_log(
+    payload: schemas.StudyActivityCreate,
+    db: Session = Depends(get_db)
+):
+    """
+    Manually records a topic, module, or quiz activity with date and summary.
+    """
+    if not payload.title or not payload.title.strip():
+        raise HTTPException(status_code=400, detail="Topic or module title is required")
+
+    entry = analytics_service.log_activity(
+        db=db,
+        subject_id=payload.subject_id,
+        chapter_id=payload.chapter_id,
+        activity_type=payload.activity_type or "Topic",
+        title=payload.title.strip(),
+        details=(payload.details or "").strip(),
+        status=payload.status or "Completed",
+        logged_date=payload.logged_date,
+        commit=True
+    )
+    sub = db.query(models.Subject).filter(models.Subject.id == entry.subject_id).first() if entry.subject_id else None
+    return {
+        "id": entry.id,
+        "subject_id": entry.subject_id,
+        "subject_code": sub.code if sub and sub.code else "GEN",
+        "subject_name": sub.name if sub else "General",
+        "chapter_id": entry.chapter_id,
+        "activity_type": entry.activity_type,
+        "title": entry.title,
+        "details": entry.details or "",
+        "status": entry.status or "Completed",
+        "logged_date": entry.logged_date,
+        "created_at": entry.created_at,
+    }
+
+
+@router.delete("/analytics/activity-log/{log_id}")
+def delete_study_activity_log(log_id: int, db: Session = Depends(get_db)):
+    """Deletes a study activity log entry."""
+    entry = db.query(models.StudyActivityLog).filter(models.StudyActivityLog.id == log_id).first()
+    if not entry:
+        raise HTTPException(status_code=404, detail="Activity log entry not found")
+    db.delete(entry)
+    db.commit()
+    return {"success": True, "id": log_id}
+
+
 @router.post("/syllabus/chapter/{chapter_id}/toggle-complete")
 def toggle_chapter_completion(chapter_id: int, db: Session = Depends(get_db)):
     """
@@ -305,7 +367,18 @@ def toggle_chapter_completion(chapter_id: int, db: Session = Depends(get_db)):
     ch.completed_at = datetime.datetime.utcnow() if new_state else None
     
     # Recalculate metrics
-    updated_metrics = analytics_service.calculate_chapter_metrics(db, chapter_id)
+    updated_metrics = analytics_service.calculate_chapter_metrics(db, chapter_id, commit=False)
+    if new_state:
+        analytics_service.log_activity(
+            db=db,
+            subject_id=ch.subject_id,
+            chapter_id=ch.id,
+            activity_type="Module",
+            title=ch.name,
+            details="Completed full unit (Video, Revision Notes, PYQs & Quiz)",
+            status="Completed",
+            commit=False
+        )
     db.commit()
 
     return {
@@ -337,6 +410,13 @@ def update_chapter_progress(
     if not ch:
         raise HTTPException(status_code=404, detail="Chapter not found")
 
+    prev_flags = {
+        "video": bool(ch.video_done),
+        "notes": bool(ch.notes_done),
+        "pyq": bool(ch.pyq_done),
+        "quiz": bool(ch.quiz_done),
+    }
+
     if payload.video_done is not None:
         ch.video_done = payload.video_done
     if payload.notes_done is not None:
@@ -353,7 +433,27 @@ def update_chapter_progress(
     elif not is_all_done:
         ch.completed_at = None
 
-    updated_metrics = analytics_service.calculate_chapter_metrics(db, chapter_id)
+    updated_metrics = analytics_service.calculate_chapter_metrics(db, chapter_id, commit=False)
+    newly_done = []
+    if payload.video_done and not prev_flags["video"]:
+        newly_done.append("Video Lecture")
+    if payload.notes_done and not prev_flags["notes"]:
+        newly_done.append("Revision Notes")
+    if payload.pyq_done and not prev_flags["pyq"]:
+        newly_done.append("PYQ Practice")
+    if payload.quiz_done and not prev_flags["quiz"]:
+        newly_done.append("Module Quiz")
+    if newly_done:
+        analytics_service.log_activity(
+            db=db,
+            subject_id=ch.subject_id,
+            chapter_id=ch.id,
+            activity_type="Module",
+            title=ch.name,
+            details=f"Completed {', '.join(newly_done)}",
+            status="Completed",
+            commit=False
+        )
     db.commit()
 
     steps_done = sum([1 for flag in [ch.video_done, ch.notes_done, ch.pyq_done, ch.quiz_done] if flag])
@@ -480,7 +580,18 @@ def update_chapter_video_progress(
     elif not is_all_done:
         ch.completed_at = None
 
-    updated_metrics = analytics_service.calculate_chapter_metrics(db, chapter_id)
+    updated_metrics = analytics_service.calculate_chapter_metrics(db, chapter_id, commit=False)
+    if payload.watched:
+        analytics_service.log_activity(
+            db=db,
+            subject_id=ch.subject_id,
+            chapter_id=ch.id,
+            activity_type="Video",
+            title=ch.name,
+            details=f"Watched lecture video ({len(watched)} completed in unit)",
+            status="Completed",
+            commit=False
+        )
     db.commit()
 
     return {

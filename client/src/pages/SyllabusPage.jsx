@@ -7,6 +7,7 @@ import {
   Percent 
 } from 'lucide-react';
 import ReadinessChart from '../components/ReadinessChart';
+import ActivityTrackerCard from '../components/ActivityTrackerCard';
 import api from '../services/api';
 
 export default function SyllabusPage({ 
@@ -23,6 +24,8 @@ export default function SyllabusPage({
   const [saveSuccess, setSaveSuccess] = useState(false);
   const [errorMsg, setErrorMsg] = useState('');
   const [loading, setLoading] = useState(true);
+  const [showWeightEditor, setShowWeightEditor] = useState(false);
+  const [activityRefreshKey, setActivityRefreshKey] = useState(0);
 
   const subjectsArray = Array.isArray(subjects) ? subjects : [];
   const currentSubject = subjectsArray.find(s => s.id === Number(selectedSubjectId)) || subjectsArray[0];
@@ -141,7 +144,8 @@ export default function SyllabusPage({
       });
 
       // Background sync to backend
-      api.toggleChapterComplete(chapterId).catch(() => {});
+      await api.toggleChapterComplete(chapterId).catch(() => {});
+      setActivityRefreshKey(k => k + 1);
       if (refreshSubjects) refreshSubjects();
     } catch (err) {
       console.error('Failed to toggle completion:', err);
@@ -152,7 +156,17 @@ export default function SyllabusPage({
 
   return (
     <div className="space-y-6">
-      {/* Weightage & Marks Distribution Editor */}
+      {/* All-Subjects Date-Wise Topic, Module & Quiz Activity Log */}
+      <ActivityTrackerCard
+        subjects={subjectsArray}
+        selectedSubjectId={selectedSubjectId}
+        showWeightEditor={showWeightEditor}
+        onToggleWeightEditor={() => setShowWeightEditor(prev => !prev)}
+        refreshKey={activityRefreshKey}
+      />
+
+      {/* Weightage & Marks Distribution Editor (Collapsible via Exam Weights button) */}
+      {showWeightEditor && (
       <div className="student-card p-6 sm:p-8">
         <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 mb-6 pb-4 border-b border-gray-100">
           <div>
@@ -263,6 +277,7 @@ export default function SyllabusPage({
           </div>
         )}
       </div>
+      )}
 
       {/* Strategic Focus Matrix & Comprehensive Report */}
       <ReadinessChart

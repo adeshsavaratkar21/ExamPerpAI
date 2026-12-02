@@ -65,10 +65,10 @@ def ensure_schema_migrations():
                 conn.execute(text("UPDATE chapters SET is_completed = 0 WHERE (video_done = 0 OR notes_done = 0 OR pyq_done = 0 OR quiz_done = 0)"))
                 conn.execute(text("UPDATE quizzes SET is_completed = 0, score = 0.0, accuracy_percent = 0.0 WHERE score = 8.5 AND total_marks = 10.0"))
         else:
-            # Fast startup path for remote PostgreSQL/Supabase: skip multi-table create_all reflection if tables already exist
+            # Fast startup path for remote PostgreSQL/Supabase: skip multi-table create_all reflection if latest tables already exist
             try:
                 with engine.connect() as conn:
-                    conn.execute(text("SELECT 1 FROM subjects LIMIT 1")).fetchone()
+                    conn.execute(text("SELECT 1 FROM study_activity_logs LIMIT 1")).fetchone()
             except Exception:
                 Base.metadata.create_all(bind=engine)
     except Exception as err:
