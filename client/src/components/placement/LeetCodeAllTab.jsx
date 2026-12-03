@@ -237,61 +237,20 @@ export default function LeetCodeAllTab({ onSelectHint }) {
     return filteredProblems.slice(start, start + pageSize);
   }, [filteredProblems, validCurrentPage, pageSize]);
 
-  // Overall counts for summary pills
+  // Overall counts for minimal status pill
   const totalSolvedCount = Math.max(solvedSet.size, leetcodeData?.total_solved || 0);
   const totalQuestions = problems.length || 4095;
-  const completionPercentage = (totalQuestions > 0 && totalSolvedCount > 0)
-    ? Math.max(Math.round((totalSolvedCount / totalQuestions) * 100), 1) 
-    : 0;
-
-  const easySolvedCount = leetcodeData?.easy_solved !== undefined ? leetcodeData.easy_solved : 12;
-  const medSolvedCount = leetcodeData?.medium_solved !== undefined ? leetcodeData.medium_solved : 3;
-  const hardSolvedCount = leetcodeData?.hard_solved !== undefined ? leetcodeData.hard_solved : 0;
 
   return (
-    <div className="space-y-6">
-      {/* 1. Header Banner & Progress */}
-      <div className="p-6 rounded-3xl bg-gradient-to-r from-amber-500/10 via-amber-400/5 to-transparent border border-amber-300/40 flex flex-col lg:flex-row lg:items-center justify-between gap-5">
-        <div>
-          <div className="flex items-center gap-2 mb-1.5 flex-wrap">
-            <span className="px-2.5 py-0.5 rounded-full bg-amber-400 text-gray-950 font-black text-[11px] shadow-2xs">
-              OFFICIAL LEETCODE REPOSITORY
-            </span>
-            <span className="px-2.5 py-0.5 rounded-full bg-gray-900 text-amber-300 font-black text-[11px] shadow-2xs">
-              4,095 QUESTIONS
-            </span>
-            <span className="text-xs font-extrabold text-gray-500">
-              Complete Worldwide Problemset
-            </span>
-          </div>
-          <h2 className="text-xl sm:text-2xl font-black text-gray-900 tracking-tight flex items-center gap-2">
-            LeetCode ⚡
-          </h2>
-          <p className="text-xs sm:text-sm text-gray-600 font-medium mt-1 max-w-2xl">
-            Every official problem from #1 Two Sum up to #4,095, categorized by difficulty, real-time acceptance rate, and algorithmic topic tags with direct solving links.
-          </p>
-        </div>
-
-        {/* Global Progress Indicator */}
-        <div className="bg-white p-4 rounded-2xl border border-gray-200/80 shadow-xs min-w-[240px] shrink-0">
-          <div className="flex items-center justify-between text-xs font-bold mb-1.5">
-            <span className="text-gray-500">Solved Out Of 4,095</span>
-            <span className="text-amber-600 font-black text-sm">
-              {totalSolvedCount} / 4,095 ({completionPercentage}%)
-            </span>
-          </div>
-          <div className="w-full h-2.5 bg-gray-100 rounded-full overflow-hidden">
-            <div 
-              className="h-full bg-gradient-to-r from-amber-400 to-amber-500 rounded-full transition-all duration-300"
-              style={{ width: `${Math.max(completionPercentage, 1)}%` }}
-            />
-          </div>
-          <div className="flex items-center justify-between text-[11px] font-bold text-gray-500 mt-2">
-            <span className="text-emerald-700">Easy: {easySolvedCount}</span>
-            <span className="text-amber-700">Med: {medSolvedCount}</span>
-            <span className="text-rose-700">Hard: {hardSolvedCount}</span>
-          </div>
-        </div>
+    <div className="space-y-4">
+      {/* 1. Minimal Header Strip (No theory) */}
+      <div className="flex items-center justify-between gap-3 px-1">
+        <h2 className="text-base sm:text-lg font-black text-gray-900 tracking-tight">
+          LeetCode Problems
+        </h2>
+        <span className="px-3 py-1 rounded-full bg-amber-50 border border-amber-200 text-xs font-black text-amber-800">
+          {totalSolvedCount} / {totalQuestions.toLocaleString()} Solved
+        </span>
       </div>
 
       {/* 2. Interactive Control Bar: Search, Jump, Filters */}
