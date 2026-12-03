@@ -1,5 +1,23 @@
-import React, { useState, useEffect } from 'react';
-import { ExternalLink, PieChart } from 'lucide-react';
+import React, { useState, useEffect, useMemo } from 'react';
+import {
+  ExternalLink,
+  PieChart,
+  Bell,
+  RotateCcw,
+  Plus,
+  Trash2,
+  CheckCircle2,
+  Clock
+} from 'lucide-react';
+import {
+  REVISION_DAYS_THRESHOLD,
+  getSolvedLog,
+  recordProblemSolved,
+  markProblemRevised,
+  removeProblemFromLog,
+  getDaysSinceRevision,
+  isDueForRevision
+} from '../../utils/dsaRevisionTracker';
 
 export default function DsaProgressRail({ studentProfile, onNavigateTab }) {
   // Synced LeetCode Profile Data
@@ -13,6 +31,14 @@ export default function DsaProgressRail({ studentProfile, onNavigateTab }) {
     return null;
   });
 
+  const [solvedLog, setSolvedLog] = useState(() => getSolvedLog());
+  const [revisionFilter, setRevisionFilter] = useState('due');
+  const [showAddForm, setShowAddForm] = useState(false);
+  const [newTitle, setNewTitle] = useState('');
+  const [newTopic, setNewTopic] = useState('');
+  const [newDifficulty, setNewDifficulty] = useState('Medium');
+  const [newDate, setNewDate] = useState(() => new Date().toISOString().slice(0, 10));
+
   useEffect(() => {
     const handleStorageUpdate = () => {
       try {
@@ -21,18 +47,57 @@ export default function DsaProgressRail({ studentProfile, onNavigateTab }) {
       } catch (e) {
         console.error(e);
       }
+      setSolvedLog(getSolvedLog());
     };
 
     window.addEventListener('storage', handleStorageUpdate);
     window.addEventListener('examprep_dsa_solved_changed', handleStorageUpdate);
+    window.addEventListener('examprep_dsa_log_changed', handleStorageUpdate);
     const interval = setInterval(handleStorageUpdate, 2000);
 
     return () => {
       window.removeEventListener('storage', handleStorageUpdate);
       window.removeEventListener('examprep_dsa_solved_changed', handleStorageUpdate);
+      window.removeEventListener('examprep_dsa_log_changed', handleStorageUpdate);
       clearInterval(interval);
     };
   }, []);
+
+  const sortedLog = useMemo(() => {
+    return [...solvedLog].sort((a, b) => getDaysSinceRevision(b) - getDaysSinceRevision(a));
+  }, [solvedLog]);
+
+  const dueQuestions = useMemo(() => {
+    return sortedLog.filter((item) => isDueForRevision(item, REVISION_DAYS_THRESHOLD));
+  }, [sortedLog]);
+
+  const displayedQuestions = revisionFilter === 'due' ? dueQuestions : sortedLog;
+
+  const handleAddTrackedQuestion = (e) => {
+    e.preventDefault();
+    const cleanTitle = newTitle.trim();
+    if (!cleanTitle) return;
+
+    const solvedIso = newDate
+      ? new Date(`${newDate}T12:00:00`).toISOString()
+      : new Date().toISOString();
+
+    recordProblemSolved({
+      key: `manual_${Date.now()}`,
+      id: `manual_${Date.now()}`,
+      title: cleanTitle,
+      difficulty: newDifficulty,
+      topic: newTopic.trim() || 'DSA Concept',
+      source: 'Manual',
+      solvedAt: solvedIso
+    });
+
+    setNewTitle('');
+    setNewTopic('');
+    setNewDifficulty('Medium');
+    setNewDate(new Date().toISOString().slice(0, 10));
+    setShowAddForm(false);
+  };
 
   const displayUser = leetcodeData?.username || localStorage.getItem('examprep_leetcode_user') || 'Adesh_21';
 
@@ -246,6 +311,239 @@ export default function DsaProgressRail({ studentProfile, onNavigateTab }) {
             <span className="text-[9px] font-semibold text-rose-600/80">{hardPct}%</span>
           </div>
         </div>
+      </div>
+
+      {/* 1-Week Concept Revision Tracker */}
+      <div className="rounded-2xl bg-white border border-gray-200/80 p-3.5 shadow-xs space-y-3">
+        <div className="flex items-center justify-between gap-2">
+          <div className="flex items-center gap-1.5">
+            <div className={`w-6 h-6 rounded-lg flex items-center justify-center ${dueQuestions.length > 0 ? 'bg-amber-100 text-amber-700' : 'bg-emerald-50 text-emerald-700'}`}>
+              <Bell className="w-3.5 h-3.5" />
+            </div>
+            <div>
+              <span className="text-xs font-black text-gray-900 block leading-tight">1-Week Revision</span>
+              <span className="text-[10px] font-semibold text-gray-400 block">Solved 7+ days ago</span>
+            </div>
+          </div>
+
+          <div className="flex items-center gap-1.5">
+            {dueQuestions.length > 0 && (
+              <span className="px-2 py-0.5 rounded-full bg-amber-100 border border-amber-300 text-amber-900 text-[10px] font-black">
+                {dueQuestions.length} Due
+              </span>
+            )}
+            <button
+              type="button"
+              onClick={() => setShowAddForm(prev => !prev)}
+              className="p-1 rounded-lg bg-[#0C3B2E] hover:bg-[#092b21] text-[#FFBA00] transition-colors"
+              title="Track solved question"
+            >
+              <Plus className="w-3.5 h-3.5" />
+            </button>
+          </div>
+        </div>
+
+        {/* Notification Alert Strip when 1-week+ questions await revision */}
+        {dueQuestions.length > 0 && (
+          <div className="p-2.5 rounded-xl bg-amber-50 border border-amber-200/90 flex items-start gap-2">
+            <Clock className="w-3.5 h-3.5 text-amber-700 shrink-0 mt-0.5" />
+            <p className="text-[11px] font-bold text-amber-900 leading-snug">
+              {dueQuestions.length} {dueQuestions.length === 1 ? 'question was' : 'questions were'} solved 1+ week ago. Re-solve to lock in the concept.
+            </p>
+          </div>
+        )}
+
+        {/* Quick Add Form */}
+        {showAddForm && (
+          <form onSubmit={handleAddTrackedQuestion} className="p-2.5 rounded-xl bg-gray-50 border border-gray-200 space-y-2">
+            <input
+              type="text"
+              value={newTitle}
+              onChange={(e) => setNewTitle(e.target.value)}
+              placeholder="Question title (e.g., LRU Cache)"
+              required
+              className="w-full px-2.5 py-1.5 text-xs font-semibold bg-white border border-gray-200 rounded-lg focus:outline-none focus:border-[#0C3B2E]"
+            />
+            <input
+              type="text"
+              value={newTopic}
+              onChange={(e) => setNewTopic(e.target.value)}
+              placeholder="Concept / Topic (e.g., Design / HashMap)"
+              className="w-full px-2.5 py-1.5 text-xs font-semibold bg-white border border-gray-200 rounded-lg focus:outline-none focus:border-[#0C3B2E]"
+            />
+            <div className="grid grid-cols-2 gap-1.5">
+              <select
+                value={newDifficulty}
+                onChange={(e) => setNewDifficulty(e.target.value)}
+                className="px-2 py-1.5 text-[11px] font-bold bg-white border border-gray-200 rounded-lg focus:outline-none focus:border-[#0C3B2E]"
+              >
+                <option value="Easy">Easy</option>
+                <option value="Medium">Medium</option>
+                <option value="Hard">Hard</option>
+              </select>
+              <input
+                type="date"
+                value={newDate}
+                max={new Date().toISOString().slice(0, 10)}
+                onChange={(e) => setNewDate(e.target.value)}
+                className="px-2 py-1.5 text-[11px] font-bold bg-white border border-gray-200 rounded-lg focus:outline-none focus:border-[#0C3B2E]"
+              />
+            </div>
+            <div className="flex items-center justify-end gap-1.5">
+              <button
+                type="button"
+                onClick={() => setShowAddForm(false)}
+                className="px-2.5 py-1 text-[11px] font-bold text-gray-500 hover:text-gray-700"
+              >
+                Cancel
+              </button>
+              <button
+                type="submit"
+                className="px-3 py-1 rounded-lg bg-[#0C3B2E] text-white text-[11px] font-black hover:bg-[#092b21]"
+              >
+                Save
+              </button>
+            </div>
+          </form>
+        )}
+
+        {/* Filter Tabs */}
+        <div className="grid grid-cols-2 gap-1 p-1 rounded-xl bg-gray-100">
+          <button
+            type="button"
+            onClick={() => setRevisionFilter('due')}
+            className={`py-1 rounded-lg text-[11px] font-black transition-all ${
+              revisionFilter === 'due'
+                ? 'bg-white text-gray-900 shadow-xs'
+                : 'text-gray-500 hover:text-gray-700'
+            }`}
+          >
+            Due 1W+ ({dueQuestions.length})
+          </button>
+          <button
+            type="button"
+            onClick={() => setRevisionFilter('all')}
+            className={`py-1 rounded-lg text-[11px] font-black transition-all ${
+              revisionFilter === 'all'
+                ? 'bg-white text-gray-900 shadow-xs'
+                : 'text-gray-500 hover:text-gray-700'
+            }`}
+          >
+            All Tracked ({solvedLog.length})
+          </button>
+        </div>
+
+        {/* Question List */}
+        {displayedQuestions.length === 0 ? (
+          <div className="py-5 px-3 text-center rounded-xl bg-gray-50/70 border border-dashed border-gray-200">
+            <CheckCircle2 className="w-5 h-5 text-emerald-500 mx-auto mb-1.5" />
+            <p className="text-xs font-bold text-gray-700">
+              {revisionFilter === 'due' ? 'No concepts overdue for revision' : 'No solved questions logged yet'}
+            </p>
+            <p className="text-[10px] font-medium text-gray-400 mt-0.5">
+              {revisionFilter === 'due'
+                ? 'Check off problems in the sheet or view All Tracked.'
+                : 'Mark problems solved in LeetCode / Striver Sheet or click + above.'}
+            </p>
+            {revisionFilter === 'due' && sortedLog.length > 0 && (
+              <button
+                type="button"
+                onClick={() => setRevisionFilter('all')}
+                className="mt-2 text-[11px] font-black text-[#0C3B2E] hover:underline"
+              >
+                View all {sortedLog.length} tracked
+              </button>
+            )}
+          </div>
+        ) : (
+          <div className="max-h-80 overflow-y-auto space-y-2 pr-0.5 scrollbar-thin">
+            {displayedQuestions.map((item) => {
+              const daysAgo = getDaysSinceRevision(item);
+              const due = isDueForRevision(item, REVISION_DAYS_THRESHOLD);
+              const diffColor =
+                item.difficulty === 'Easy'
+                  ? 'bg-emerald-100 text-emerald-800'
+                  : item.difficulty === 'Hard'
+                  ? 'bg-rose-100 text-rose-800'
+                  : 'bg-amber-100 text-amber-900';
+
+              return (
+                <div
+                  key={item.key}
+                  className={`p-2.5 rounded-xl border transition-colors ${
+                    due
+                      ? 'bg-amber-50/50 border-amber-200'
+                      : 'bg-gray-50/50 border-gray-200/70'
+                  }`}
+                >
+                  <div className="flex items-start justify-between gap-2">
+                    {item.url ? (
+                      <a
+                        href={item.url}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="text-xs font-extrabold text-gray-900 hover:text-[#0C3B2E] leading-snug flex items-start gap-1 group"
+                      >
+                        <span className="line-clamp-2">{item.title}</span>
+                        <ExternalLink className="w-3 h-3 shrink-0 mt-0.5 text-gray-400 group-hover:text-[#0C3B2E]" />
+                      </a>
+                    ) : (
+                      <span className="text-xs font-extrabold text-gray-900 leading-snug line-clamp-2">
+                        {item.title}
+                      </span>
+                    )}
+
+                    <span
+                      className={`px-1.5 py-0.5 rounded-md text-[10px] font-black shrink-0 ${
+                        due
+                          ? 'bg-rose-100 text-rose-800'
+                          : 'bg-gray-200/80 text-gray-700'
+                      }`}
+                      title={`Last solved or revised ${daysAgo} day(s) ago`}
+                    >
+                      {daysAgo === 0 ? 'Today' : `${daysAgo}d ago`}
+                    </span>
+                  </div>
+
+                  <div className="flex items-center flex-wrap gap-1.5 mt-1.5">
+                    <span className={`px-1.5 py-0.5 rounded-md text-[9px] font-black ${diffColor}`}>
+                      {item.difficulty || 'Medium'}
+                    </span>
+                    {item.topic && (
+                      <span className="text-[10px] font-semibold text-gray-500 truncate max-w-[140px]">
+                        {item.topic}
+                      </span>
+                    )}
+                  </div>
+
+                  <div className="flex items-center justify-between gap-2 mt-2 pt-1.5 border-t border-gray-200/60">
+                    <button
+                      type="button"
+                      onClick={() => markProblemRevised(item.key)}
+                      className={`inline-flex items-center gap-1 px-2 py-1 rounded-lg text-[10px] font-black transition-colors ${
+                        due
+                          ? 'bg-[#0C3B2E] text-white hover:bg-[#092b21]'
+                          : 'bg-white border border-gray-200 text-gray-700 hover:bg-gray-100'
+                      }`}
+                    >
+                      <RotateCcw className="w-3 h-3" />
+                      <span>Mark Revised</span>
+                    </button>
+
+                    <button
+                      type="button"
+                      onClick={() => removeProblemFromLog(item.key)}
+                      className="p-1 rounded-md text-gray-400 hover:text-rose-600 hover:bg-rose-50 transition-colors"
+                      title="Remove from tracker"
+                    >
+                      <Trash2 className="w-3 h-3" />
+                    </button>
+                  </div>
+                </div>
+              );
+            })}
+          </div>
+        )}
       </div>
     </aside>
   );

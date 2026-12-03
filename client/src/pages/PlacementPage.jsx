@@ -20,6 +20,12 @@ import api from '../services/api';
 import StriverSheetTab from '../components/placement/StriverSheetTab';
 import CoreSubjectsTab from '../components/placement/CoreSubjectsTab';
 import LeetCodeAllTab from '../components/placement/LeetCodeAllTab';
+import { STRIVER_STEPS } from '../data/striverSheetData';
+import {
+  mergeLeetcodeSubmissions,
+  recordProblemSolved,
+  removeProblemFromLog
+} from '../utils/dsaRevisionTracker';
 
 const RECRUITERS = [
   { name: "Morgan Stanley", ctc: "25.5 LPA", role: "Technology Analyst", focus: "120+ DSA (Trees/Graphs) • DBMS • OS Deadlocks" },
@@ -106,6 +112,10 @@ export default function PlacementPage({ studentProfile }) {
       setLeetcodeSolvedIds(updatedList);
     } catch (e) {
       console.warn('Could not update solved question IDs:', e);
+    }
+
+    if (Array.isArray(data.recent_submissions) && data.recent_submissions.length > 0) {
+      mergeLeetcodeSubmissions(data.recent_submissions);
     }
 
     window.dispatchEvent(new Event('examprep_dsa_solved_changed'));
@@ -247,10 +257,39 @@ export default function PlacementPage({ studentProfile }) {
   };
 
   const toggleSolved = (id) => {
+    let matchedProblem = null;
+    let matchedTopic = 'Striver A2Z';
+    for (const step of STRIVER_STEPS) {
+      for (const topic of step.topics || []) {
+        const hit = (topic.problems || []).find(p => p.id === id);
+        if (hit) {
+          matchedProblem = hit;
+          matchedTopic = topic.name || step.title || 'Striver A2Z';
+          break;
+        }
+      }
+      if (matchedProblem) break;
+    }
+
     setSolvedIds(prev => {
-      const updated = prev.includes(id) ? prev.filter(x => x !== id) : [...prev, id];
+      const isRemoving = prev.includes(id);
+      const updated = isRemoving ? prev.filter(x => x !== id) : [...prev, id];
       localStorage.setItem('examprep_striver_solved', JSON.stringify(updated));
-      window.dispatchEvent(new Event('examprep_dsa_solved_changed'));
+      if (isRemoving) {
+        removeProblemFromLog(`striver_${id}`);
+      } else if (matchedProblem) {
+        recordProblemSolved({
+          key: `striver_${id}`,
+          id,
+          title: matchedProblem.title,
+          difficulty: matchedProblem.difficulty || 'Medium',
+          topic: matchedTopic,
+          url: matchedProblem.leetcode_url || '',
+          source: 'Striver A2Z'
+        });
+      } else {
+        window.dispatchEvent(new Event('examprep_dsa_solved_changed'));
+      }
       return updated;
     });
   };

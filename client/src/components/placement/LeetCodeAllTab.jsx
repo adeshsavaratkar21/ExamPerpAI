@@ -22,6 +22,7 @@ import {
   ArrowUpDown
 } from 'lucide-react';
 import api from '../../services/api';
+import { recordProblemSolved, removeProblemFromLog } from '../../utils/dsaRevisionTracker';
 
 const TOP_TAGS = [
   'All Tags',
@@ -152,15 +153,31 @@ export default function LeetCodeAllTab({ onSelectHint }) {
 
   // Toggle solved status
   const toggleSolved = (id) => {
+    const prob = problems.find(p => p.id === id);
     setSolvedSet(prev => {
       const next = new Set(prev);
-      if (next.has(id)) {
+      const isRemoving = next.has(id);
+      if (isRemoving) {
         next.delete(id);
       } else {
         next.add(id);
       }
       localStorage.setItem('examprep_leetcode_all_solved', JSON.stringify(Array.from(next)));
-      window.dispatchEvent(new Event('examprep_dsa_solved_changed'));
+      if (isRemoving) {
+        removeProblemFromLog(`lc_${id}`);
+      } else if (prob) {
+        recordProblemSolved({
+          key: `lc_${prob.id}`,
+          id: prob.id,
+          title: prob.title,
+          difficulty: prob.difficulty || 'Medium',
+          topic: (Array.isArray(prob.tags) && prob.tags.length > 0) ? prob.tags.slice(0, 2).join(' / ') : 'LeetCode',
+          url: prob.url || '',
+          source: 'LeetCode'
+        });
+      } else {
+        window.dispatchEvent(new Event('examprep_dsa_solved_changed'));
+      }
       return next;
     });
   };

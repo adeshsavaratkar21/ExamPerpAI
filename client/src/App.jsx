@@ -134,6 +134,13 @@ export default function App() {
         window.dispatchEvent(new CustomEvent('examprep_exams_synced', { detail: effectiveExams }));
       }
 
+      // Restore 1-Week DSA Revision Log if local log is missing
+      const localDsaLogRaw = localStorage.getItem('examprep_dsa_solved_log');
+      if (!localDsaLogRaw && Array.isArray(backendProgress.dsa_revision_log) && backendProgress.dsa_revision_log.length > 0) {
+        localStorage.setItem('examprep_dsa_solved_log', JSON.stringify(backendProgress.dsa_revision_log));
+        window.dispatchEvent(new Event('examprep_dsa_solved_changed'));
+      }
+
       // Profile: Local updated profile takes precedence!
       let resolvedName = localProfile?.name || backendProgress.profile?.name || user.username || studentProfile.name;
       if (!resolvedName || /adesh|savaratkar/i.test(resolvedName)) {
@@ -154,13 +161,22 @@ export default function App() {
       localStorage.setItem('examprep_student_profile', JSON.stringify(effectiveProfile));
       localStorage.setItem(`examprep_profile_${user.email}`, JSON.stringify(effectiveProfile));
 
+      let localDsaLog = null;
+      try {
+        const rawLog = localStorage.getItem('examprep_dsa_solved_log');
+        if (rawLog) localDsaLog = JSON.parse(rawLog);
+      } catch {
+        localDsaLog = null;
+      }
+
       // Synchronize latest state back to backend so backend is kept in sync
       api.saveUserProgress({
         email: user.email,
         progress: {
           tasks: effectiveTasks,
           upcoming_exams: effectiveExams,
-          profile: effectiveProfile
+          profile: effectiveProfile,
+          dsa_revision_log: localDsaLog || backendProgress.dsa_revision_log || null
         }
       }).catch(() => {});
     } catch (err) {
@@ -248,12 +264,25 @@ export default function App() {
       }).catch(() => {});
     };
 
+    const handleDsaLogChanged = (e) => {
+      const dsa_revision_log = e.detail;
+      api.getUserProgress(currentUser.email).then(res => {
+        const currentProgress = res.data?.progress || {};
+        api.saveUserProgress({
+          email: currentUser.email,
+          progress: { ...currentProgress, dsa_revision_log }
+        }).catch(() => {});
+      }).catch(() => {});
+    };
+
     window.addEventListener('examprep_tasks_changed', handleTasksChanged);
     window.addEventListener('examprep_exams_changed', handleExamsChanged);
+    window.addEventListener('examprep_dsa_log_changed', handleDsaLogChanged);
 
     return () => {
       window.removeEventListener('examprep_tasks_changed', handleTasksChanged);
       window.removeEventListener('examprep_exams_changed', handleExamsChanged);
+      window.removeEventListener('examprep_dsa_log_changed', handleDsaLogChanged);
     };
   }, [currentUser]);
 

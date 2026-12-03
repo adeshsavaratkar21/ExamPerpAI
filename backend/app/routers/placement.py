@@ -487,6 +487,12 @@ async def get_leetcode_profile(username: str):
           }
         }
       }
+      recentAcSubmissionList(username: $username, limit: 20) {
+        id
+        title
+        titleSlug
+        timestamp
+      }
       allQuestionsCount {
         difficulty
         count
@@ -554,6 +560,7 @@ async def get_leetcode_profile(username: str):
                         "medium_solved": medium_count,
                         "hard_solved": hard_count,
                         "acceptance_rate": acc_rate,
+                        "recent_submissions": data.get("data", {}).get("recentAcSubmissionList", []),
                         "profile_url": f"https://leetcode.com/u/{clean_user}/"
                     }
     except Exception as e:
