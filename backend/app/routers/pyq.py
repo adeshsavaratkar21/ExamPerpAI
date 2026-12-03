@@ -7,7 +7,7 @@ import uuid
 import datetime
 from typing import List, Optional
 from fastapi import APIRouter, Depends, UploadFile, File, Form, HTTPException, Query, Response
-from sqlalchemy.orm import Session
+from sqlalchemy.orm import Session, joinedload
 from app.db.database import get_db
 from app.db import models
 from app.schemas import schemas
@@ -480,7 +480,7 @@ def extract_module_wise_questions(
         raise HTTPException(status_code=400, detail="No chapters found for this subject")
 
     # Fetch all questions for this subject
-    query = db.query(models.Question).filter(models.Question.subject_id == payload.subject_id)
+    query = db.query(models.Question).options(joinedload(models.Question.chapter)).filter(models.Question.subject_id == payload.subject_id)
     if payload.document_ids:
         query = query.filter(models.Question.pyq_doc_id.in_(payload.document_ids))
     questions = query.all()
@@ -625,7 +625,7 @@ def get_questions(
     """
     Search and filter PYQ question bank by subject, chapter, type, difficulty, and keywords.
     """
-    query = db.query(models.Question)
+    query = db.query(models.Question).options(joinedload(models.Question.chapter))
     if subject_id:
         query = query.filter(models.Question.subject_id == subject_id)
     if chapter_id:

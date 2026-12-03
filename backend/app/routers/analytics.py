@@ -166,7 +166,9 @@ def get_subject_detail(subject_id: int, db: Session = Depends(get_db)):
         or 0
     )
 
-    report = analytics_service.get_subject_readiness_report(db, subject.id)
+    report = analytics_service.get_subject_readiness_report(
+        db, subject.id, subject_obj=subject, chapters_list=chapters
+    )
     topics_by_ch = {t["chapter_id"]: t for t in (report.get("all_topics", []) if report else [])}
     overall_readiness = report["overall_readiness_index"] if report else 0.0
 

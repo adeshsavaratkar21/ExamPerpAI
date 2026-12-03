@@ -188,6 +188,7 @@ export default function App() {
           setSubjects(subList);
           if (subList.length > 0) {
             setSelectedSubjectId(prev => prev || subList[0].id);
+            api.prefetchSubjects(subList);
           }
           setApiStatus(statusRes.data);
           return;

@@ -107,7 +107,7 @@ export default function CoursesPage({
     }
   };
 
-  // When a folder is opened, fetch full details (including exam marking scheme & topics)
+  // When a folder is opened, render from cache immediately (0ms) and refresh silently in background
   useEffect(() => {
     if (!activeFolderId) {
       setSubjectDetail(null);
@@ -115,17 +115,41 @@ export default function CoursesPage({
       return;
     }
 
-    setLoadingDetail(true);
-    api.getSubjectDetail(activeFolderId)
+    const cachedDetail = api.getCachedSubjectDetail(activeFolderId);
+    const cachedQuestions = api.getCachedQuestions(activeFolderId);
+
+    if (cachedDetail) {
+      setSubjectDetail(cachedDetail);
+      setLoadingDetail(false);
+    } else {
+      setSubjectDetail(null);
+      setLoadingDetail(true);
+    }
+
+    if (cachedQuestions) {
+      setCourseQuestions(cachedQuestions);
+      setExpandedUnitPYQMap({ 1: true, 2: true, 3: true, 4: true, 5: true, 6: true });
+      setLoadingQuestions(false);
+    } else {
+      setCourseQuestions([]);
+    }
+
+    let cancelled = false;
+    api.getSubjectDetail(activeFolderId, { force: Boolean(cachedDetail) })
       .then(res => {
-        setSubjectDetail(res.data);
+        if (!cancelled) setSubjectDetail(res.data);
       })
       .catch(err => {
         console.error('Failed to load subject detail:', err);
       })
-      .finally(() => setLoadingDetail(false));
+      .finally(() => {
+        if (!cancelled) setLoadingDetail(false);
+      });
 
     loadCourseQuestions(activeFolderId);
+    return () => {
+      cancelled = true;
+    };
   }, [activeFolderId]);
 
   const filteredSubjects = subjectsArray.filter(s => {
@@ -141,11 +165,58 @@ export default function CoursesPage({
     return matchesFilter && matchesSearch;
   });
 
-  // Handle opening a subject folder
+  // Handle opening a subject folder instantly
   const handleOpenFolder = (subId) => {
+    const cached = api.getCachedSubjectDetail(subId);
+    if (cached) setSubjectDetail(cached);
     setActiveFolderId(subId);
     if (setSelectedSubjectId) setSelectedSubjectId(subId);
   };
+
+  // Instant skeleton shell if opening an uncached subject folder so click responds immediately (0ms)
+  if (activeFolderId && !subjectDetail) {
+    const previewSub = subjectsArray.find(s => Number(s.id) === Number(activeFolderId)) || {};
+    return (
+      <div className="space-y-6 animate-in fade-in duration-150">
+        <div className="flex items-center justify-between gap-4 pb-4 border-b border-gray-200/80">
+          <div className="flex items-center gap-3">
+            <button
+              onClick={() => setActiveFolderId(null)}
+              className="w-10 h-10 rounded-2xl bg-white border border-gray-200/90 shadow-2xs hover:bg-gray-50 flex items-center justify-center text-gray-700 hover:text-gray-950 transition-colors shrink-0 cursor-pointer"
+              title="Back to All Courses"
+            >
+              <ArrowLeft className="w-5 h-5" />
+            </button>
+            <div>
+              <div className="flex items-center gap-2 text-xs font-bold text-gray-400">
+                <span onClick={() => setActiveFolderId(null)} className="cursor-pointer hover:text-gray-700">
+                  My Courses
+                </span>
+                <span>/</span>
+                <span className="text-gray-900 font-extrabold">{previewSub.code || 'Course'}</span>
+              </div>
+              <h1 className="text-xl sm:text-2xl font-black text-gray-900 tracking-tight mt-0.5">
+                {previewSub.code === 'MDM' ? 'Multidisciplinary Minor' : (previewSub.name || 'Loading Course...')}
+              </h1>
+            </div>
+          </div>
+          <span className="text-xs font-bold text-amber-700 bg-amber-50 px-3 py-1.5 rounded-full animate-pulse">
+            Loading syllabus &amp; PYQs...
+          </span>
+        </div>
+        <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+          {[1, 2, 3, 4].map((n) => (
+            <div key={n} className="student-card p-6 space-y-3 animate-pulse">
+              <div className="h-4 w-24 bg-gray-200 rounded-md" />
+              <div className="h-5 w-3/4 bg-gray-200 rounded-md" />
+              <div className="h-3 w-full bg-gray-100 rounded-md" />
+              <div className="h-3 w-5/6 bg-gray-100 rounded-md" />
+            </div>
+          ))}
+        </div>
+      </div>
+    );
+  }
 
   // -------------------------------------------------------------
   // VIEW 1: SUBJECT FOLDER DETAIL (EXAM SCHEME & SYLLABUS)
@@ -1007,7 +1078,7 @@ export default function CoursesPage({
             <div
               key={sub.id}
               onClick={() => handleOpenFolder(sub.id)}
-              className={`student-card student-card-hover p-5 flex flex-col justify-between cursor-pointer transition-all overflow-hidden relative group ${
+              className={`student-card student-card-hover p-5 flex flex-col justify-between cursor-pointer transition-all duration-150 active:scale-[0.985] overflow-hidden relative group ${
                 isSelected 
                   ? 'ring-2 ring-gray-950 shadow-md bg-[#FEFDF9]' 
                   : 'hover:border-gray-300'

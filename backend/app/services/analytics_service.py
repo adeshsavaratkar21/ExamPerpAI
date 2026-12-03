@@ -166,16 +166,23 @@ class AnalyticsService:
         return summary
 
     @staticmethod
-    def get_subject_readiness_report(db: Session, subject_id: int) -> Dict[str, Any]:
+    def get_subject_readiness_report(
+        db: Session,
+        subject_id: int,
+        subject_obj: Optional[models.Subject] = None,
+        chapters_list: Optional[List[models.Chapter]] = None
+    ) -> Dict[str, Any]:
         """
         Generates the full Strategic Exam Readiness Report across all chapters using bulk queries.
         """
-        subject = db.query(models.Subject).filter(models.Subject.id == subject_id).first()
+        subject = subject_obj or db.query(models.Subject).filter(models.Subject.id == subject_id).first()
         if not subject:
             return None
 
         chapters = (
-            db.query(models.Chapter)
+            chapters_list
+            if chapters_list is not None
+            else db.query(models.Chapter)
             .filter(models.Chapter.subject_id == subject_id)
             .order_by(models.Chapter.order)
             .all()
