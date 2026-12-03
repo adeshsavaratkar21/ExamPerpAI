@@ -20,6 +20,7 @@ import {
 } from 'lucide-react';
 import api from '../services/api';
 import PdfViewerModal from './PdfViewerModal';
+import { extractPdfTextWithOcr } from '../utils/pdfExtractor';
 
 export default function FileUploader({ 
   selectedSubjectId, 
@@ -172,11 +173,23 @@ export default function FileUploader({
     setUploadProgress(20);
 
     const formData = new FormData();
-    selectedFiles.forEach((f) => {
+    const ocrMap = {};
+    for (const f of selectedFiles) {
       formData.append('files', f);
-    });
+      try {
+        const resOcr = await extractPdfTextWithOcr(f);
+        if (resOcr?.text) ocrMap[f.name] = resOcr.text;
+      } catch (e) {
+        // Ignore browser OCR fallback errors
+      }
+    }
     if (selectedFiles.length === 1) {
       formData.append('file', selectedFiles[0]);
+      if (ocrMap[selectedFiles[0].name]) {
+        formData.append('ocr_text', ocrMap[selectedFiles[0].name]);
+      }
+    } else if (Object.keys(ocrMap).length > 0) {
+      formData.append('ocr_texts', JSON.stringify(ocrMap));
     }
     formData.append('subject_id', uploadSubjectId);
     formData.append('exam_year', examYear);

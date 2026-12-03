@@ -49,8 +49,21 @@ def match_question_to_chapter(
     stop_words = {
         "the", "and", "for", "with", "from", "that", "this", "explain", "describe",
         "what", "how", "write", "short", "note", "discuss", "give", "briefly", "state",
-        "system", "systems", "types", "different", "concept", "concepts", "define"
+        "system", "systems", "types", "different", "concept", "concepts", "define",
+        "using", "models", "model", "design", "apply", "role", "issues", "need",
+        "real", "world", "based", "data", "process", "processes", "introduction",
+        "distributed", "computing", "software", "engineering", "security", "network",
+        "principles", "fundamental", "applications", "case", "studies",
+        "client", "clients", "server", "servers", "node", "nodes", "service", "services"
     }
+    short_acronyms = {"ai", "ml", "os", "io", "ip", "db", "er"}
+    # Normalize common OCR substitutions for matching
+    combined_query = combined_query.replace("distributed al", "distributed ai").replace("[ot", "iot")
+    # Remove noisy generic terms when specific unit concepts appear
+    if "middleware" in combined_query:
+        score_bias_middleware = True
+    else:
+        score_bias_middleware = False
 
     for ch in chapters:
         score = 0
@@ -59,100 +72,82 @@ def match_question_to_chapter(
         # Match words in chapter title (weighted +3)
         ch_words = [w for w in re.findall(r"[a-z]{3,}", ch_name_clean) if w not in stop_words]
         for w in ch_words:
-            if re.search(r"\b" + re.escape(w) + r"\b", combined_query):
+            stem = w[:-1] if len(w) > 4 and w.endswith("s") else w
+            if re.search(r"\b" + re.escape(stem) + r"[a-z]*\b", combined_query):
                 score += 3
 
-        # Match words in chapter topics list (weighted +2)
+        # Match words & acronyms in chapter topics list (weighted +2, phrase match +7)
         if ch.topics:
             try:
                 top_items = json.loads(ch.topics) if str(ch.topics).startswith("[") else str(ch.topics).split(",")
                 for item in top_items:
-                    item_words = [w for w in re.findall(r"[a-z]{4,}", str(item).lower()) if w not in stop_words]
+                    item_lower = str(item).lower()
+                    item_words = [
+                        w for w in re.findall(r"[a-z]{2,}", item_lower)
+                        if (len(w) >= 3 or w in short_acronyms) and w not in stop_words
+                    ]
                     for w in item_words:
-                        if re.search(r"\b" + re.escape(w) + r"\b", combined_query):
+                        stem = w[:-1] if len(w) > 4 and w.endswith("s") else w
+                        if re.search(r"\b" + re.escape(stem) + r"[a-z]*\b", combined_query):
                             score += 2
+                    sub_phrases = [p.strip() for p in re.split(r"[,:;()]", re.sub(r"^\d+\.\d+\s*", "", item_lower)) if len(p.strip()) >= 6]
+                    for phrase in sub_phrases:
+                        if phrase in combined_query:
+                            score += 10
             except Exception:
                 pass
+
+        if score_bias_middleware and ch.topics and "middleware" in ch.topics.lower():
+            score += 5
 
         if score > best_score:
             best_score = score
             best_ch = ch
 
-    if best_ch and best_score >= 3:
+    if best_ch and best_score >= 2:
         return best_ch.id
 
     # 3. Fair fallback distribution across chapters so questions aren't dumped into Chapter 1
     return chapters[fallback_index % len(chapters)].id
 
 
-@router.post("/upload", response_model=schemas.PYQExtractResponse)
-async def upload_pyq_document(
-    file: UploadFile = File(...),
-    subject_id: int = Form(...),
-    exam_year: str = Form("2024"),
-    exam_session: str = Form("End-Semester"),
-    db: Session = Depends(get_db)
-):
-    """
-    Uploads a single PYQ PDF document, extracts its text, and parses structured questions via AI.
-    """
-    subject = db.query(models.Subject).filter(models.Subject.id == subject_id).first()
-    if not subject:
-        raise HTTPException(status_code=404, detail="Subject not found")
-
-    if not file.filename.lower().endswith(".pdf"):
-        raise HTTPException(status_code=400, detail="Only PDF documents are supported")
-
-    subject_folder = os.path.join(settings.UPLOAD_DIR, subject.code or f"subject_{subject_id}")
-    os.makedirs(subject_folder, exist_ok=True)
-    safe_filename = f"{subject_id}_{uuid.uuid4().hex[:8]}_{file.filename.replace(' ', '_')}"
-    file_path = os.path.join(subject_folder, safe_filename)
-
-    with open(file_path, "wb") as buffer:
-        shutil.copyfileobj(file.file, buffer)
-
+def _resolve_pyq_extraction_text(file_path: str, ocr_text: Optional[str]) -> str:
+    """Prefer embedded PDF text layer when meaningful, otherwise use client-provided OCR text."""
     try:
         extracted_text = pdf_service.extract_text(file_path)
     except Exception as e:
         extracted_text = f"Note: Scanned or image-based PDF document detected. ({str(e)})"
 
-    chapters = db.query(models.Chapter).filter(models.Chapter.subject_id == subject_id).order_by(models.Chapter.unit_number.asc()).all()
-    chapter_names = [f"Unit {ch.unit_number}: {ch.name}" for ch in chapters]
-
-    extracted_questions_raw = gemini_service.extract_questions_from_pyq(
-        pyq_text=extracted_text,
-        subject_name=subject.name,
-        chapter_names=chapter_names
+    is_scanned_note = (
+        not extracted_text
+        or "Scanned or image-based PDF document detected" in extracted_text
+        or len(extracted_text.strip()) < 100
     )
+    if is_scanned_note and ocr_text and len(ocr_text.strip()) >= 40:
+        return ocr_text.strip()
+    return extracted_text
 
-    with open(file_path, "rb") as f:
-        file_bytes = f.read()
-    b64_content = base64.b64encode(file_bytes).decode('utf-8')
-    size_mb = len(file_bytes) / (1024 * 1024)
-    size_formatted = f"{size_mb:.1f} MB" if size_mb >= 1.0 else f"{max(1, round(len(file_bytes) / 1024))} KB"
 
-    pyq_doc = models.PYQDocument(
-        subject_id=subject_id,
-        filename=file.filename,
-        file_path=file_path,
-        file_data=b64_content,
-        file_size_formatted=size_formatted,
-        exam_year=exam_year,
-        exam_session=exam_session,
-        total_questions_extracted=len(extracted_questions_raw)
-    )
-    db.add(pyq_doc)
-    db.flush()
-
+def _save_extracted_questions(
+    db: Session,
+    subject_id: int,
+    pyq_doc: models.PYQDocument,
+    extracted_questions_raw: list,
+    chapters: List[models.Chapter],
+    exam_year: str,
+    exam_session: str,
+    filename: str,
+    fallback_offset: int = 0
+) -> List[schemas.QuestionResponse]:
+    """Persist extracted questions mapped module-wise and return serialized responses."""
     created_questions = []
     for q_idx, q_data in enumerate(extracted_questions_raw):
         matched_chapter_id = match_question_to_chapter(
             q_text=q_data.get("text", ""),
             q_hint=q_data.get("chapter_name", ""),
             chapters=chapters,
-            fallback_index=q_idx
+            fallback_index=fallback_offset + q_idx
         )
-
         tags = q_data.get("tags", [])
         if isinstance(tags, str):
             tags = [tags]
@@ -167,7 +162,7 @@ async def upload_pyq_document(
             solution=q_data.get("solution"),
             difficulty=q_data.get("difficulty", "Medium"),
             exam_year=exam_year,
-            source_paper=f"{exam_session} {exam_year} ({file.filename})",
+            source_paper=f"{exam_session} {exam_year} ({filename})",
             tags=json.dumps(tags)
         )
         db.add(question_obj)
@@ -191,6 +186,78 @@ async def upload_pyq_document(
                 created_at=question_obj.created_at
             )
         )
+    return created_questions
+
+
+@router.post("/upload", response_model=schemas.PYQExtractResponse)
+async def upload_pyq_document(
+    file: UploadFile = File(...),
+    subject_id: int = Form(...),
+    exam_year: str = Form("2024"),
+    exam_session: str = Form("End-Semester"),
+    ocr_text: Optional[str] = Form(None),
+    db: Session = Depends(get_db)
+):
+    """
+    Uploads a single PYQ PDF document, extracts its text (or uses client OCR / Gemini PDF vision
+    for scanned PDFs), and parses all structured questions module-wise.
+    """
+    subject = db.query(models.Subject).filter(models.Subject.id == subject_id).first()
+    if not subject:
+        raise HTTPException(status_code=404, detail="Subject not found")
+
+    if not file.filename.lower().endswith(".pdf"):
+        raise HTTPException(status_code=400, detail="Only PDF documents are supported")
+
+    subject_folder = os.path.join(settings.UPLOAD_DIR, subject.code or f"subject_{subject_id}")
+    os.makedirs(subject_folder, exist_ok=True)
+    safe_filename = f"{subject_id}_{uuid.uuid4().hex[:8]}_{file.filename.replace(' ', '_')}"
+    file_path = os.path.join(subject_folder, safe_filename)
+
+    with open(file_path, "wb") as buffer:
+        shutil.copyfileobj(file.file, buffer)
+
+    with open(file_path, "rb") as f:
+        file_bytes = f.read()
+
+    extracted_text = _resolve_pyq_extraction_text(file_path, ocr_text)
+    chapters = db.query(models.Chapter).filter(models.Chapter.subject_id == subject_id).order_by(models.Chapter.unit_number.asc()).all()
+    chapter_names = [f"Unit {ch.unit_number}: {ch.name}" for ch in chapters]
+
+    extracted_questions_raw = gemini_service.extract_questions_from_pyq(
+        pyq_text=extracted_text,
+        subject_name=subject.name,
+        chapter_names=chapter_names,
+        pdf_bytes=file_bytes
+    )
+
+    b64_content = base64.b64encode(file_bytes).decode('utf-8')
+    size_mb = len(file_bytes) / (1024 * 1024)
+    size_formatted = f"{size_mb:.1f} MB" if size_mb >= 1.0 else f"{max(1, round(len(file_bytes) / 1024))} KB"
+
+    pyq_doc = models.PYQDocument(
+        subject_id=subject_id,
+        filename=file.filename,
+        file_path=file_path,
+        file_data=b64_content,
+        file_size_formatted=size_formatted,
+        exam_year=exam_year,
+        exam_session=exam_session,
+        total_questions_extracted=len(extracted_questions_raw)
+    )
+    db.add(pyq_doc)
+    db.flush()
+
+    created_questions = _save_extracted_questions(
+        db=db,
+        subject_id=subject_id,
+        pyq_doc=pyq_doc,
+        extracted_questions_raw=extracted_questions_raw,
+        chapters=chapters,
+        exam_year=exam_year,
+        exam_session=exam_session,
+        filename=file.filename
+    )
 
     db.commit()
 
@@ -210,11 +277,13 @@ async def upload_pyq_documents_batch(
     subject_id: int = Form(...),
     exam_year: str = Form("2024"),
     exam_session: str = Form("End-Semester"),
+    ocr_texts: Optional[str] = Form(None),
     db: Session = Depends(get_db)
 ):
     """
     Uploads multiple PYQ PDF documents simultaneously (batch upload),
-    extracts all questions, and categorizes them module-wise across all syllabus units.
+    extracts all questions (using PDF text layer, client OCR, or Gemini PDF vision),
+    and categorizes them module-wise across all syllabus units.
     """
     subject = db.query(models.Subject).filter(models.Subject.id == subject_id).first()
     if not subject:
@@ -222,6 +291,15 @@ async def upload_pyq_documents_batch(
 
     if not files or len(files) == 0:
         raise HTTPException(status_code=400, detail="No files uploaded")
+
+    ocr_map = {}
+    if ocr_texts:
+        try:
+            parsed_ocr = json.loads(ocr_texts)
+            if isinstance(parsed_ocr, dict):
+                ocr_map = parsed_ocr
+        except Exception:
+            pass
 
     subject_folder = os.path.join(settings.UPLOAD_DIR, subject.code or f"subject_{subject_id}")
     os.makedirs(subject_folder, exist_ok=True)
@@ -243,19 +321,18 @@ async def upload_pyq_documents_batch(
         with open(file_path, "wb") as buffer:
             shutil.copyfileobj(file_item.file, buffer)
 
-        try:
-            extracted_text = pdf_service.extract_text(file_path)
-        except Exception:
-            extracted_text = ""
+        with open(file_path, "rb") as f:
+            file_bytes = f.read()
+
+        extracted_text = _resolve_pyq_extraction_text(file_path, ocr_map.get(file_item.filename))
 
         extracted_questions_raw = gemini_service.extract_questions_from_pyq(
             pyq_text=extracted_text,
             subject_name=subject.name,
-            chapter_names=chapter_names
+            chapter_names=chapter_names,
+            pdf_bytes=file_bytes
         )
 
-        with open(file_path, "rb") as f:
-            file_bytes = f.read()
         b64_content = base64.b64encode(file_bytes).decode('utf-8')
         size_mb = len(file_bytes) / (1024 * 1024)
         size_formatted = f"{size_mb:.1f} MB" if size_mb >= 1.0 else f"{max(1, round(len(file_bytes) / 1024))} KB"
@@ -273,39 +350,22 @@ async def upload_pyq_documents_batch(
         db.add(pyq_doc)
         db.flush()
 
-        doc_q_count = 0
-        for q_idx, q_data in enumerate(extracted_questions_raw):
-            matched_chapter_id = match_question_to_chapter(
-                q_text=q_data.get("text", ""),
-                q_hint=q_data.get("chapter_name", ""),
-                chapters=chapters,
-                fallback_index=total_extracted_all + q_idx
-            )
+        created_qs = _save_extracted_questions(
+            db=db,
+            subject_id=subject_id,
+            pyq_doc=pyq_doc,
+            extracted_questions_raw=extracted_questions_raw,
+            chapters=chapters,
+            exam_year=exam_year,
+            exam_session=exam_session,
+            filename=file_item.filename,
+            fallback_offset=total_extracted_all
+        )
+        for q_res in created_qs:
+            if q_res.chapter_name:
+                questions_per_mod[q_res.chapter_name] = questions_per_mod.get(q_res.chapter_name, 0) + 1
 
-            matched_ch = next((c for c in chapters if c.id == matched_chapter_id), None)
-            if matched_ch:
-                questions_per_mod[matched_ch.name] = questions_per_mod.get(matched_ch.name, 0) + 1
-
-            tags = q_data.get("tags", [])
-            if isinstance(tags, str):
-                tags = [tags]
-
-            question_obj = models.Question(
-                subject_id=subject_id,
-                chapter_id=matched_chapter_id,
-                pyq_doc_id=pyq_doc.id,
-                text=q_data.get("text", "Exam Question"),
-                question_type=q_data.get("question_type", "Short"),
-                marks=float(q_data.get("marks", 5.0)),
-                solution=q_data.get("solution"),
-                difficulty=q_data.get("difficulty", "Medium"),
-                exam_year=exam_year,
-                source_paper=f"{exam_session} {exam_year} ({file_item.filename})",
-                tags=json.dumps(tags)
-            )
-            db.add(question_obj)
-            doc_q_count += 1
-
+        doc_q_count = len(created_qs)
         total_extracted_all += doc_q_count
         docs_summary.append({
             "id": pyq_doc.id,
@@ -323,6 +383,81 @@ async def upload_pyq_documents_batch(
         documents=docs_summary,
         questions_per_module=questions_per_mod,
         message=f"Successfully uploaded {len(docs_summary)} question papers and extracted {total_extracted_all} questions module-wise!"
+    )
+
+
+@router.post("/documents/{doc_id}/reextract", response_model=schemas.PYQExtractResponse)
+def reextract_pyq_document(
+    doc_id: int,
+    ocr_text: Optional[str] = Form(None),
+    db: Session = Depends(get_db)
+):
+    """
+    Re-extracts all questions from an already uploaded PYQ PDF (supporting fresh browser OCR text
+    or Gemini Vision on stored PDF bytes) and replaces stale questions for that paper.
+    """
+    doc = db.query(models.PYQDocument).filter(models.PYQDocument.id == doc_id).first()
+    if not doc:
+        raise HTTPException(status_code=404, detail="PYQ document not found")
+
+    subject = db.query(models.Subject).filter(models.Subject.id == doc.subject_id).first()
+    if not subject:
+        raise HTTPException(status_code=404, detail="Subject not found")
+
+    chapters = db.query(models.Chapter).filter(models.Chapter.subject_id == subject.id).order_by(models.Chapter.unit_number.asc()).all()
+    chapter_names = [f"Unit {ch.unit_number}: {ch.name}" for ch in chapters]
+
+    file_bytes = None
+    if doc.file_path and os.path.exists(doc.file_path):
+        with open(doc.file_path, "rb") as f:
+            file_bytes = f.read()
+    elif doc.file_data:
+        file_bytes = base64.b64decode(doc.file_data)
+
+    extracted_text = (ocr_text or "").strip()
+    if len(extracted_text) < 40 and file_bytes:
+        import tempfile
+        with tempfile.NamedTemporaryFile(suffix=".pdf", delete=False) as tmp:
+            tmp.write(file_bytes)
+            tmp_path = tmp.name
+        extracted_text = _resolve_pyq_extraction_text(tmp_path, ocr_text)
+        os.unlink(tmp_path)
+
+    extracted_questions_raw = gemini_service.extract_questions_from_pyq(
+        pyq_text=extracted_text,
+        subject_name=subject.name,
+        chapter_names=chapter_names,
+        pdf_bytes=file_bytes
+    )
+
+    if not extracted_questions_raw:
+        raise HTTPException(
+            status_code=422,
+            detail="Could not extract questions from this scanned PDF. Please retry with OCR or configure a Gemini API key."
+        )
+
+    db.query(models.Question).filter(models.Question.pyq_doc_id == doc.id).delete()
+    doc.total_questions_extracted = len(extracted_questions_raw)
+
+    created_questions = _save_extracted_questions(
+        db=db,
+        subject_id=subject.id,
+        pyq_doc=doc,
+        extracted_questions_raw=extracted_questions_raw,
+        chapters=chapters,
+        exam_year=doc.exam_year or "2024",
+        exam_session=doc.exam_session or "End-Semester",
+        filename=doc.filename
+    )
+    db.commit()
+
+    return schemas.PYQExtractResponse(
+        doc_id=doc.id,
+        filename=doc.filename,
+        exam_year=doc.exam_year or "2024",
+        exam_session=doc.exam_session or "End-Semester",
+        total_extracted=len(created_questions),
+        questions=created_questions
     )
 
 

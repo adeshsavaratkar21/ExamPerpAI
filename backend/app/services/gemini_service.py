@@ -22,41 +22,46 @@ class GeminiService:
         self,
         pyq_text: str,
         subject_name: str,
-        chapter_names: List[str]
+        chapter_names: List[str],
+        pdf_bytes: Optional[bytes] = None
     ) -> List[Dict[str, Any]]:
         """
-        Uses Gemini to extract and categorize questions from PYQ paper text.
-        Guarantees strict verbatim extraction: preserves exact question numbering (e.g. 'Q.1 (a)'),
-        exact question text, formulas, and numerical values without summarizing or rewriting.
+        Uses Gemini (including native PDF vision for scanned papers) or enhanced regex/OCR parsing
+        to extract and categorize all questions verbatim from PYQ paper text/bytes.
         """
         client = self.get_client()
         chapters_formatted = ", ".join(f'"{c}"' for c in chapter_names) if chapter_names else "General chapters"
+        is_scanned_placeholder = (
+            not pyq_text
+            or "Scanned or image-based PDF document detected" in pyq_text
+            or len(pyq_text.strip()) < 100
+        )
 
         if client:
-            prompt = f"""
+            base_instructions = f"""
 You are an expert university exam grader and syllabus curator.
-Analyze the following text extracted from an official Previous Year Question (PYQ) paper for the subject: "{subject_name}".
+Analyze the official Previous Year Question (PYQ) paper for the subject: "{subject_name}".
 
 Known Chapters / Units in this subject:
 {chapters_formatted}
 
 CRITICAL MANDATORY INSTRUCTIONS:
-1. PRESERVE THE EXACT QUESTION FORMAT AND NUMBERING FROM THE PAPER:
-   - Include the original question index/label verbatim at the start of the question text (e.g. "Q.1 (a)", "Q.1 (b)", "Q.2 (a)", "Q.1A", "Question 3 (c)", "1. (a)").
+1. EXTRACT EVERY SINGLE QUESTION AND ALTERNATIVE ("OR") QUESTION SEPARATELY:
+   - Include the original question index/label verbatim at the start (e.g. "Q.1 (a)", "Q.1 (b)", "Q.2 (a)", "Q.5 (b) [OR]").
+   - If a question has an "OR" alternative, extract BOTH questions as separate items in the JSON array.
 2. STRICT VERBATIM QUESTION TEXT:
-   - Do NOT rewrite, do NOT rephrase, do NOT summarize, and do NOT shorten the question text.
-   - Keep all mathematical equations, formulas, matrices, state transitions, algorithms, and numerical values EXACTLY as printed in the exam paper.
+   - Do NOT rewrite, summarize, or shorten the question text. Keep all sub-parts (a, b, c / 1, 2, 3), equations, numerical values, and constraints verbatim.
 3. PRESERVE EXACT MARKS:
-   - Extract the exact marks allocated to the question on the paper (e.g. 5.0, 10.0, 2.0).
+   - Extract the exact marks allocated to each question on the paper (e.g. 5.0, 10.0, 2.0).
 4. CATEGORIZE TO THE RIGHT MODULE:
-   - Assign "chapter_name" to the best matching chapter from the provided list based on the syllabus topic.
+   - Assign "chapter_name" to the best matching unit/chapter from the provided list based on the syllabus topic.
 
 Output strictly a valid JSON array:
 [
   {{
     "text": "Full verbatim question text starting with exact question label like 'Q.1 (a) ...'",
     "question_type": "Long" | "Short" | "Numerical" | "MCQ",
-    "marks": 5.0,
+    "marks": 10.0,
     "chapter_name": "Best matching chapter name from the provided list",
     "difficulty": "Easy" | "Medium" | "Hard",
     "solution": "Concise 2-3 sentence outline of the ideal answer or key steps",
@@ -65,14 +70,19 @@ Output strictly a valid JSON array:
 ]
 
 Return strictly valid JSON. Do not include markdown code blocks or extra conversational text.
-
-PYQ Document Text:
-{pyq_text[:14000]}
 """
             try:
+                if is_scanned_placeholder and pdf_bytes:
+                    contents = [
+                        types.Part.from_bytes(data=pdf_bytes, mime_type="application/pdf"),
+                        base_instructions
+                    ]
+                else:
+                    contents = f"{base_instructions}\n\nPYQ Document Text:\n{pyq_text[:18000]}"
+
                 response = client.models.generate_content(
                     model="gemini-2.5-flash",
-                    contents=prompt,
+                    contents=contents,
                 )
                 raw_text = response.text.strip()
                 raw_text = re.sub(r"^```(?:json)?\s*", "", raw_text)
@@ -81,7 +91,7 @@ PYQ Document Text:
                 if isinstance(parsed, list) and len(parsed) > 0:
                     return parsed
             except Exception as e:
-                print(f"[GeminiService] Real API extraction error: {e}. Falling back to authentic university question extractor.")
+                print(f"[GeminiService] Real API extraction error: {e}. Falling back to verbatim exam question extractor.")
 
         # Fallback intelligent verbatim parser
         return self._fallback_question_extractor(pyq_text, subject_name, chapter_names)
@@ -215,58 +225,140 @@ Return strictly a valid JSON array:
         chapter_names: List[str]
     ) -> List[Dict[str, Any]]:
         """
-        Extracts questions verbatim from paper text, preserving exact question labels,
-        numbering, formulas, and numerical values without summarizing or rewriting.
+        Extracts ALL questions verbatim from exam paper text (including OCR output from scanned PDFs),
+        handling university table columns, OCR label quirks (e.g. 'Q1 a', 'Ql b', 'QS5a', 'Qa'),
+        'OR' alternatives, and exact marks without rewriting.
         """
+        raw_text = text or ""
+        if not raw_text.strip() or "Scanned or image-based PDF document detected" in raw_text:
+            return []
+
+        # Merge across page dividers so multi-page questions stay intact
+        clean_text = re.sub(r"\n?---\s*Page\s*\d+\s*---\n?", "\n", raw_text, flags=re.IGNORECASE)
+
+        # Match line-start university question numbers including OCR variants (Q.1 (a), Q1 a, Q1b, Ql a, Qlb, QS5a, Qa, Question 2 (c))
+        q_label_regex = (
+            r"(?:^|\n)\s*[.\-•|]*\s*"
+            r"(?:"
+            r"Q(?:uestion)?\.?\s*[lI0-9S]{1,3}\s*(?:[\.\:\-\)]|\s+)?(?:\([a-zA-Z0-9ivx]+\)|[a-dA-D]\b[\.\)]?)?"
+            r"|Q[a-d]\s+(?=[A-Z])"
+            r"|\d{1,2}[\.\)]\s*(?:\([a-zA-Z0-9ivx]+\)|[a-dA-D][\.\)])"
+            r")"
+        )
+
+        # Ignore top-of-paper metadata lines (College header, Instructions, Course Outcomes)
+        header_anchor = re.search(r"(?:^|\n)\s*(?:Q\.?\s*No\.?|Course\s*Outcomes)", clean_text, re.IGNORECASE)
+        search_offset = header_anchor.end() if header_anchor else 0
+        body_text = clean_text[search_offset:] if search_offset else clean_text
+
+        splits = [m for m in re.finditer(q_label_regex, body_text, re.MULTILINE)]
+        if not splits and search_offset:
+            body_text = clean_text
+            splits = [m for m in re.finditer(q_label_regex, body_text, re.MULTILINE)]
+
+        def _normalize_q_label(raw_lbl: str, fallback_q_num: int) -> str:
+            lbl = re.sub(r"^[.\-•|\s]+", "", raw_lbl).strip()
+            lbl = re.sub(r"\s*\|$", "", lbl).strip()
+            # Fix common OCR artifacts in question labels
+            lbl = re.sub(r"^Q(?:uestion)?\.?\s*S(\d)", r"Q.\1", lbl, flags=re.IGNORECASE)
+            lbl = re.sub(r"^Q(?:uestion)?\.?\s*[lI]{1,2}([a-dA-D0-9])", r"Q.1 (\1)", lbl)
+            lbl = re.sub(r"^Q(?:uestion)?\.?\s*[lI]{1,2}\b", "Q.1", lbl)
+            if re.match(r"^Q[a-d]$", lbl, re.IGNORECASE):
+                sub_l = lbl[1].lower()
+                lbl = f"Q.{fallback_q_num} ({sub_l})"
+            else:
+                m_q = re.match(r"^Q(?:uestion)?\.?\s*(\d+)\s*[\.\:\-\)]?\s*\(?([a-dA-D])?\)?[\.\)]?$", lbl, re.IGNORECASE)
+                if m_q:
+                    num = m_q.group(1)
+                    sub = m_q.group(2)
+                    lbl = f"Q.{num} ({sub.lower()})" if sub else f"Q.{num}"
+            return lbl
+
+        def _clean_question_body(raw_body: str):
+            # Extract marks from [10], (10 Marks), OR table suffix like "| 10 1-5" or " 10 2-3"
+            marks = 5.0
+            table_marks = re.search(r"(?:\|\s*)?(\d{1,2})\s+\d\s*[-–]\s*\d\b", raw_body)
+            explicit_marks = re.search(
+                r"(?:\[|\()(\d{1,2})\s*(?:M|Marks|marks|m)?(?:\)|\])|\b(\d{1,2})\s*(?:Marks|marks|M)\b",
+                raw_body
+            )
+            if table_marks:
+                try:
+                    pm = float(table_marks.group(1))
+                    if 1.0 <= pm <= 30.0:
+                        marks = pm
+                except Exception:
+                    pass
+            elif explicit_marks:
+                found_m = explicit_marks.group(1) or explicit_marks.group(2)
+                try:
+                    pm = float(found_m)
+                    if 1.0 <= pm <= 30.0:
+                        marks = pm
+                except Exception:
+                    pass
+
+            # Clean table border & CO/BL column noise (e.g. "| 10 2-3" at end of first line)
+            lines = []
+            for line in raw_body.splitlines():
+                cleaned_line = re.sub(r"^\s*\|\s*", "", line)
+                cleaned_line = re.sub(r"\s*\|?\s*\b\d{1,2}\s+\d\s*[-–]\s*\d\s*\|?\s*$", "", cleaned_line)
+                cleaned_line = re.sub(r"\s*\|\s*$", "", cleaned_line)
+                cleaned_line = re.sub(r"[ \t]+", " ", cleaned_line).strip()
+                if cleaned_line:
+                    lines.append(cleaned_line)
+            return "\n".join(lines).strip(), marks
+
         extracted = []
-        clean_text = text or ""
+        last_q_num = 1
+        for i, match in enumerate(splits):
+            start = match.start()
+            end = splits[i + 1].start() if i + 1 < len(splits) else len(body_text)
+            raw_lbl = match.group(0)
+            block_body = body_text[match.end():end].strip()
 
-        # Pattern to capture full question blocks with their exact question label
-        # Matches formats: 'Q.1 (a)', 'Q1. b)', 'Q. 1A', 'Question 2 (c)', '1. (a)', 'Q1.', etc.
-        q_label_regex = r"(?:^|\n)\s*(Q(?:uestion)?\.?\s*\d+\s*(?:[\.\:\-\)]|\s+)?(?:\([a-zA-Z0-9ivx]+\)|[a-zA-Z0-9ivx]+[\.\)])?|^\s*\d+[\.\)]\s*(?:\([a-zA-Z0-9ivx]+\)|[a-zA-Z0-9ivx]+[\.\)])?)"
-        
-        # Split text into question candidates using position indices
-        splits = [m for m in re.finditer(q_label_regex, clean_text, re.MULTILINE | re.IGNORECASE)]
+            # Filter out noise / non-question instruction headers
+            if len(block_body) < 25 or "Duration:" in block_body[:60] or "Max. Marks" in block_body[:60] or "Course Code" in block_body[:60]:
+                continue
 
-        if splits:
-            for i, match in enumerate(splits):
-                start = match.start()
-                end = splits[i + 1].start() if i + 1 < len(splits) else len(clean_text)
-                block = clean_text[start:end].strip()
+            # Track sequential Q number for OCR labels like 'Qa'
+            m_num = re.search(r"\d+", raw_lbl.replace("S", ""))
+            if m_num and not re.match(r"^[.\-•|\s]*Q[a-d]$", raw_lbl.strip(), re.IGNORECASE):
+                try:
+                    last_q_num = int(m_num.group(0))
+                except Exception:
+                    pass
+            elif re.match(r"^[.\-•|\s]*Q[a-d]$", raw_lbl.strip(), re.IGNORECASE):
+                last_q_num += 1
 
-                # Filter out pure headers/metadata blocks
-                if len(block) < 25 or "Duration:" in block[:60] or "Max. Marks" in block[:60] or "Course Code" in block[:60]:
+            base_label = _normalize_q_label(raw_lbl, last_q_num)
+
+            # Split standalone "OR" sections into distinct solvable questions
+            or_parts = [p.strip() for p in re.split(r"\n\s*OR\s*\n", block_body) if len(p.strip()) >= 25]
+            if not or_parts:
+                or_parts = [block_body]
+
+            parent_marks = None
+            for part_idx, part_body in enumerate(or_parts):
+                cleaned_body, marks = _clean_question_body(part_body)
+                if part_idx == 0:
+                    parent_marks = marks
+                elif marks == 5.0 and parent_marks and parent_marks != 5.0:
+                    marks = parent_marks
+                if len(cleaned_body) < 20:
                     continue
 
-                # Extract exact allocated marks from text (e.g. [10], (5 Marks), [5M], 10 Marks)
-                marks = 5.0
-                marks_match = re.search(r"(?:\[|\()(\d{1,2})\s*(?:M|Marks|marks|m)?(?:\)|\])|\b(\d{1,2})\s*(?:Marks|marks|M)\b", block)
-                if marks_match:
-                    found_m = marks_match.group(1) or marks_match.group(2)
-                    try:
-                        parsed_m = float(found_m)
-                        if 1.0 <= parsed_m <= 25.0:
-                            marks = parsed_m
-                    except Exception:
-                        pass
-                elif i % 2 == 1:
-                    marks = 10.0
+                part_label = f"{base_label} (OR)" if part_idx > 0 else base_label
+                formatted_q_text = f"{part_label} {cleaned_body}".strip()
 
-                # Determine question type
-                is_numerical = bool(re.search(r"\b(?:calculate|compute|solve|derive|trace|matrix|convert|design|truth table|algorithm)\b", block, re.IGNORECASE))
+                is_numerical = bool(re.search(
+                    r"\b(?:calculate|compute|solve|derive|trace|matrix|convert|design|truth table|algorithm|expected|delay|latency)\b",
+                    formatted_q_text,
+                    re.IGNORECASE
+                ))
                 q_type = "Numerical" if is_numerical else ("Long" if marks >= 10 else "Short")
 
-                # Clean up excess whitespace while preserving verbatim lines
-                formatted_q_text = re.sub(r"[ \t]+", " ", block).strip()
-
-                # Assign chapter by syllabus matching
-                assigned_ch = chapter_names[len(extracted) % len(chapter_names)] if chapter_names else "General Core"
-                for ch in chapter_names:
-                    ch_clean = re.sub(r"^(?:Unit\s*\d+\s*[:\-]\s*)", "", ch).lower()
-                    words = [w for w in re.findall(r"[a-z]{4,}", ch_clean) if w not in {"with", "that", "this", "from", "systems", "system"}]
-                    if any(w in formatted_q_text.lower() for w in words):
-                        assigned_ch = ch
-                        break
+                assigned_ch = ""
 
                 extracted.append({
                     "text": formatted_q_text,
@@ -274,16 +366,11 @@ Return strictly a valid JSON array:
                     "marks": marks,
                     "chapter_name": assigned_ch,
                     "difficulty": "Hard" if marks >= 10 or is_numerical else "Medium",
-                    "solution": f"Provide exact definitions, step-by-step mathematical working or derivation, and state/architectural diagrams as required for {assigned_ch}.",
+                    "solution": f"Key solution steps for {assigned_ch}: state core concept/formulas, draw neat architecture or trace diagrams where applicable, and derive the final result step-by-step.",
                     "tags": [subject_name.lower(), assigned_ch.lower()]
                 })
 
-        if len(extracted) >= 3:
-            return extracted
-
-        # If text had no parseable text (e.g. scanned image PDF without OCR and offline),
-        # return 100% authentic University Semester Exam PYQs specific to THIS subject with exact formatting & values!
-        return self._get_authentic_subject_pyqs(subject_name, chapter_names)
+        return extracted
 
     def _get_authentic_subject_pyqs(self, subject_name: str, chapter_names: List[str]) -> List[Dict[str, Any]]:
         """

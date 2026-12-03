@@ -13,6 +13,7 @@ import {
   Filter
 } from 'lucide-react';
 import api from '../services/api';
+import { extractPdfTextWithOcr } from '../utils/pdfExtractor';
 
 export default function UnitPYQSection({
   chapterId,
@@ -123,11 +124,23 @@ export default function UnitPYQSection({
     setUploadSuccess('');
 
     const formData = new FormData();
-    uploadFiles.forEach((file) => {
+    const ocrMap = {};
+    for (const file of uploadFiles) {
       formData.append('files', file);
-    });
+      try {
+        const resOcr = await extractPdfTextWithOcr(file);
+        if (resOcr?.text) ocrMap[file.name] = resOcr.text;
+      } catch (e) {
+        // Continue cleanly
+      }
+    }
     if (uploadFiles.length === 1) {
       formData.append('file', uploadFiles[0]);
+      if (ocrMap[uploadFiles[0].name]) {
+        formData.append('ocr_text', ocrMap[uploadFiles[0].name]);
+      }
+    } else if (Object.keys(ocrMap).length > 0) {
+      formData.append('ocr_texts', JSON.stringify(ocrMap));
     }
     formData.append('subject_id', subjectId || data?.subject_id || 1);
     formData.append('exam_year', examYear);

@@ -84,6 +84,13 @@ export const api = {
   getAllPapers: () => client.get('/pyq/all-papers'),
   getQuestions: (params) => client.get('/pyq/questions', { params }),
   deletePYQDocument: (id) => client.delete(`/pyq/documents/${id}`),
+  reextractPYQDocument: (id, ocrText = '') => {
+    const fd = new FormData();
+    if (ocrText) fd.append('ocr_text', ocrText);
+    return client.post(`/pyq/documents/${id}/reextract`, fd, {
+      headers: { 'Content-Type': 'multipart/form-data' },
+    });
+  },
 
   // Chapter Practice Quizzes
   generateQuiz: (data) => client.post('/quiz/generate', data),
