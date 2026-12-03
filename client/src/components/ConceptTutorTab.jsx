@@ -73,8 +73,8 @@ export default function ConceptTutorTab({
   if (!tutorData || !fullContent.trim()) {
     return (
       <div className="student-card p-16 flex flex-col items-center gap-5 text-center">
-        <div className="w-16 h-16 rounded-3xl bg-amber-100/80 flex items-center justify-center text-3xl shadow-xs">
-          📖
+        <div className="w-16 h-16 rounded-3xl bg-[#F4F7F5] border border-[#6D9773]/20 flex items-center justify-center shadow-xs">
+          <BookOpen className="w-7 h-7 text-[#0C3B2E]" />
         </div>
         <div className="space-y-1.5 max-w-md">
           <h3 className="text-base font-extrabold text-gray-900">
@@ -122,7 +122,7 @@ export default function ConceptTutorTab({
             </div>
           </div>
           <span className="px-3 py-1 rounded-full bg-[#6D9773]/20 text-[#0C3B2E] text-[11px] font-black border border-[#6D9773]/40">
-            ✓ 100% Ready
+            100% Ready
           </span>
         </div>
       )}
@@ -194,7 +194,7 @@ export default function ConceptTutorTab({
                   key={idx}
                   className="px-2.5 py-1 rounded-lg bg-gray-50 text-gray-700 border border-gray-200/60 text-[11px] font-semibold whitespace-nowrap shrink-0"
                 >
-                  {title.replace(/^[\d\.\s🎯📐💡🏆🔑—\-]+/, '') || title}
+                  {title.replace(/^[\d\.\s\p{Extended_Pictographic}—\-]+/gu, '') || title}
                 </span>
               ))}
             </div>

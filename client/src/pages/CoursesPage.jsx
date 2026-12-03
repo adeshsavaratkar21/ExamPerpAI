@@ -63,12 +63,12 @@ export default function CoursesPage({
 
   // Map custom metadata for subjects
   const subjectMeta = {
-    'DC': { icon: '🌐', level: 'Distributed Systems', instructor: 'Prof. David Clark', color: 'text-indigo-800 bg-indigo-50 border-indigo-200' },
-    'SE': { icon: '💻', level: 'Software Architecture', instructor: 'Prof. Alicia Mayer', color: 'text-emerald-800 bg-emerald-50 border-emerald-200' },
-    'AISC': { icon: '🧠', level: 'AI & Soft Computing', instructor: 'Dr. Mike Dickens', color: 'text-purple-800 bg-purple-50 border-purple-200' },
-    'TOC': { icon: '📐', level: 'Theory & Automata', instructor: 'Prof. Alan Turing', color: 'text-amber-800 bg-amber-50 border-amber-200' },
-    'CNS': { icon: '🔐', level: 'Security & Ciphers', instructor: 'Dr. Bruce Schneier', color: 'text-rose-800 bg-rose-50 border-rose-200' },
-    'MDM': { icon: '🎓', level: 'Multidisciplinary Minor', instructor: 'Prof. Mahnoor Moably', color: 'text-sky-800 bg-sky-50 border-sky-200' }
+    'DC': { level: 'Distributed Systems', instructor: 'Prof. David Clark', color: 'text-indigo-800 bg-indigo-50 border-indigo-200' },
+    'SE': { level: 'Software Architecture', instructor: 'Prof. Alicia Mayer', color: 'text-emerald-800 bg-emerald-50 border-emerald-200' },
+    'AISC': { level: 'AI & Soft Computing', instructor: 'Dr. Mike Dickens', color: 'text-purple-800 bg-purple-50 border-purple-200' },
+    'TOC': { level: 'Theory & Automata', instructor: 'Prof. Alan Turing', color: 'text-amber-800 bg-amber-50 border-amber-200' },
+    'CNS': { level: 'Security & Ciphers', instructor: 'Dr. Bruce Schneier', color: 'text-rose-800 bg-rose-50 border-rose-200' },
+    'MDM': { level: 'Multidisciplinary Minor', instructor: 'Prof. Mahnoor Moably', color: 'text-sky-800 bg-sky-50 border-sky-200' }
   };
 
   const loadCourseQuestions = async (subId) => {
@@ -202,7 +202,6 @@ export default function CoursesPage({
                 <span className="text-gray-900 font-extrabold">{code}</span>
               </div>
               <h1 className="text-xl sm:text-2xl font-black text-gray-900 tracking-tight flex items-center gap-2 mt-0.5">
-                <span>{meta.icon}</span>
                 {subjectDetail.code === 'MDM' ? 'Multidisciplinary Minor' : subjectDetail.name}
               </h1>
             </div>
@@ -996,7 +995,6 @@ export default function CoursesPage({
         {filteredSubjects.map((sub) => {
           const code = sub.code || 'SUB';
           const meta = subjectMeta[code] || { 
-            icon: '📁', 
             level: 'Core Subject', 
             instructor: 'Semester Faculty', 
             color: 'text-gray-800 bg-gray-50 border-gray-200' 
@@ -1016,27 +1014,21 @@ export default function CoursesPage({
               }`}
             >
               <div className="w-full min-w-0">
-                {/* Top Header of Card: Icon + Subject Code Badge + Status */}
+                {/* Top Header of Card: Subject Code Badge + Status */}
                 <div className="flex items-center justify-between gap-2 mb-2 w-full">
-                  <div className="w-11 h-11 rounded-2xl bg-[#F8F9FD] border border-gray-100 flex items-center justify-center text-xl shrink-0 shadow-xs">
-                    {meta.icon}
-                  </div>
-
-                  <div className="flex items-center gap-1.5 shrink-0">
-                    <span className="px-2.5 py-1 rounded-xl bg-accentYellow text-gray-950 font-black text-xs tracking-tight shadow-xs">
-                      {code}
+                  <span className="px-2.5 py-1 rounded-xl bg-accentYellow text-gray-950 font-black text-xs tracking-tight shadow-xs">
+                    {code}
+                  </span>
+                  {isSelected ? (
+                    <span className="inline-flex items-center gap-1 text-[10px] font-extrabold text-emerald-700 bg-emerald-50 border border-emerald-200/80 px-2 py-0.5 rounded-full">
+                      <span className="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-pulse" />
+                      Active
                     </span>
-                    {isSelected ? (
-                      <span className="inline-flex items-center gap-1 text-[10px] font-extrabold text-emerald-700 bg-emerald-50 border border-emerald-200/80 px-2 py-0.5 rounded-full">
-                        <span className="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-pulse" />
-                        Active
-                      </span>
-                    ) : (
-                      <span className="text-[10px] font-bold text-gray-400 bg-gray-50 border border-gray-100 px-2 py-0.5 rounded-full">
-                        Sem 5
-                      </span>
-                    )}
-                  </div>
+                  ) : (
+                    <span className="text-[10px] font-bold text-gray-400 bg-gray-50 border border-gray-100 px-2 py-0.5 rounded-full">
+                      Sem 5
+                    </span>
+                  )}
                 </div>
 
                 {/* Course Full Name: Full card width with 2-line clamp */}

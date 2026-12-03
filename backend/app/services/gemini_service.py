@@ -118,22 +118,21 @@ Chapter: {chapter_name}
 Past Exam Questions for context:
 {pyq_snippet if pyq_snippet else "Standard university syllabus questions"}
 
-Generate a dense, high-retention 1-Page Revision Summary in GitHub Flavored Markdown adhering strictly to this structure:
-# 📚 {chapter_name} — Theory & Foundations (Gemini Edition)
-
-### 1. 🎯 Core Concepts & Exact Definitions
+Generate a dense, high-retention 1-Page Revision Summary in GitHub Flavored Markdown adhering strictly to this structure (do NOT use any emojis or decorative symbols):
+# {chapter_name} — Theory & Foundations
+### 1. Core Concepts & Exact Definitions
 - Define the primary abstractions with exam-ready precision.
 - Provide the key underlying principles.
 
-### 2. 📐 Mathematical Derivations & Step-by-Step Mechanisms
+### 2. Mathematical Derivations & Step-by-Step Mechanisms
 - Step-by-step mathematical derivation or procedural flow.
 - Exact theorems, bounds, and asymptotic properties.
 
-### 3. ⚠️ Critical Exam Pitfalls & Traps (Professors' Favorites!)
+### 3. Critical Exam Pitfalls & Traps
 - Common errors students make when answering 5 to 10 mark questions.
 - Misconceptions between closely related terms.
 
-### 4. 🏆 High-Probability University Exam Questions
+### 4. High-Probability University Exam Questions
 - 3 guaranteed question patterns with marks breakdown and answering strategy.
 
 Keep it dense, strictly academic, without unnecessary filler.
@@ -970,18 +969,18 @@ The notes must be neat, beautifully formatted, easy to read, and exhaustive so t
 
 STRUCTURE YOUR NOTES STRICTLY AS FOLLOWS:
 
-# 📚 {chapter_name} — Comprehensive Syllabus Mastery
+# {chapter_name} — Comprehensive Syllabus Mastery
 *Curriculum: {subject_name} • University Examination Standard*
 
 ## Part 1: Exhaustive Subtopic-by-Subtopic Theory
 For EACH of the listed subtopics ({len(parsed_topics) if parsed_topics else "all subtopics"}):
 Create a subsection formatted exactly as:
-### 📌 Subtopic [Index]: [Subtopic Title]
-- 💡 **Intuition & Mental Model**: Plain English conceptual explanation and real-world analogy.
-- 📖 **Formal Definition & Architectural Model**: Rigorous definition, state machine, or ASCII/markdown architecture diagram.
-- 📐 **Derivation / Algorithm / Mechanics**: Step-by-step mathematical formulation using LaTeX notation ($...$ inline, $$...$$ for block equations on separate lines).
-- 🔍 **Worked Example / Trace**: Concrete walkthrough with sample values or protocol sequence.
-- 🎓 **Professor's Exam-Scoring Tip**: Exact points examiners check when grading 5-mark and 10-mark questions.
+### Subtopic [Index]: [Subtopic Title]
+- **Intuition & Mental Model**: Plain English conceptual explanation and real-world analogy.
+- **Formal Definition & Architectural Model**: Rigorous definition, state machine, or ASCII/markdown architecture diagram.
+- **Derivation / Algorithm / Mechanics**: Step-by-step mathematical formulation using LaTeX notation ($...$ inline, $$...$$ for block equations on separate lines).
+- **Worked Example / Trace**: Concrete walkthrough with sample values or protocol sequence.
+- **Professor's Exam-Scoring Tip**: Exact points examiners check when grading 5-mark and 10-mark questions.
 
 ## Part 2: High-Yield Comparison Tables
 Provide 1 or 2 side-by-side Markdown comparison tables contrasting key opposing models/concepts in this module (with columns: Parameter, Option A, Option B, Exam Significance).
@@ -999,6 +998,7 @@ List 3-5 frequent misconceptions, invalid assumptions, or exam pitfalls where st
 Provide quick acronyms, mental hooks, and a summary formula sheet for last-minute exam day revision.
 
 Important Formatting Rules:
+- Do NOT include any emojis or decorative Unicode pictograph symbols anywhere in the notes; use clean plain headings and bold text only.
 - Math Rendering: Use LaTeX notation strictly ($formula$ for inline math, $$formula$$ on its own line for block math). Never use \\( \\) or \\[ \\].
 - Formatting: Use bolding, clean bullet points, tables, and blockquotes for high readability.
 - Comprehensiveness: Exhaustive depth covering every single subtopic (1800 to 3000+ words).

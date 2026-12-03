@@ -27,6 +27,20 @@ router = APIRouter(prefix="/notes", tags=["Mastery & Revision Notes"])
 
 # ─── GET existing notes for a chapter ────────────────────────────────────────
 
+_NOTE_EMOJI_RE = re.compile(
+    r"[\U0001F300-\U0001FAFF\u2600-\u26FF\u2700-\u27BF\uFE0F]+\s*"
+)
+
+
+def _strip_note_symbols(text: str) -> str:
+    """Remove decorative emojis/pictographs from generated or cached study notes."""
+    if not text:
+        return ""
+    cleaned = _NOTE_EMOJI_RE.sub("", text)
+    cleaned = re.sub(r"^(#{1,6})\s+", r"\1 ", cleaned, flags=re.MULTILINE)
+    return cleaned
+
+
 @router.get("/chapter/{chapter_id}", response_model=schemas.DualNotesResponse)
 def get_chapter_notes(chapter_id: int, db: Session = Depends(get_db)):
     """
@@ -59,7 +73,7 @@ def get_chapter_notes(chapter_id: int, db: Session = Depends(get_db)):
         mnemonics = []
 
     # Prefer new unified_md field; fall back to old gemini column
-    unified = summary.gemini_summary_md or ""
+    unified = _strip_note_symbols(summary.gemini_summary_md or "")
 
     return schemas.DualNotesResponse(
         chapter_id=chapter.id,
@@ -268,7 +282,7 @@ async def generate_mastery_notes(
             chapter.topics
         )
 
-    unified_md = result.get("unified_md", "")
+    unified_md = _strip_note_symbols(result.get("unified_md", ""))
     pitfalls = result.get("pitfalls", [])
     formulas = result.get("formulas", [])
 

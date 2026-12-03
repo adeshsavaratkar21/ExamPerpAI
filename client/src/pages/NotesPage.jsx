@@ -128,8 +128,8 @@ export default function NotesPage({
         />
       ) : (
         <div className="student-card p-12 text-center">
-          <div className="w-14 h-14 rounded-2xl bg-indigo-50 flex items-center justify-center text-2xl mx-auto mb-3">
-            📚
+          <div className="w-14 h-14 rounded-2xl bg-[#F4F7F5] border border-[#6D9773]/20 flex items-center justify-center mx-auto mb-3">
+            <BookOpen className="w-6 h-6 text-[#0C3B2E]" />
           </div>
           <h3 className="text-base font-extrabold text-gray-900">No Chapter Selected</h3>
           <p className="text-xs text-gray-500 mt-1 font-medium">

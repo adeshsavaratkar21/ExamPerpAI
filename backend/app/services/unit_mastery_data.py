@@ -302,18 +302,18 @@ def build_comprehensive_unit_notes(
         formulas = unit_pack.get("formulas", [])
         mnemonics = unit_pack.get("mnemonics", [])
 
-        md = f"# 📚 {title} — Comprehensive Syllabus Mastery\n"
+        md = f"# {title} — Comprehensive Syllabus Mastery\n"
         md += f"*Curriculum: {subject_name} • University Examination Standard*\n\n"
         md += "---\n\n"
         md += "## Part 1: Exhaustive Subtopic-by-Subtopic Theory\n\n"
 
         for idx, sub in enumerate(subtopics, start=1):
-            md += f"### 📌 Subtopic {sub['name']}\n\n"
-            md += f"💡 **Intuition & Mental Model**:\n{sub['intuition']}\n\n"
-            md += f"📖 **Formal Definition & Architectural Model**:\n{sub['definition']}\n\n"
-            md += f"📐 **Derivations & Mathematical Foundations**:\n{sub['math']}\n\n"
-            md += f"🔍 **Concrete Example & Execution Trace**:\n{sub['example']}\n\n"
-            md += f"🎓 **Professor's Exam-Scoring Tip**:\n> [!TIP]\n> {sub['tip']}\n\n"
+            md += f"### Subtopic {sub['name']}\n\n"
+            md += f"**Intuition & Mental Model**:\n{sub['intuition']}\n\n"
+            md += f"**Formal Definition & Architectural Model**:\n{sub['definition']}\n\n"
+            md += f"**Derivations & Mathematical Foundations**:\n{sub['math']}\n\n"
+            md += f"**Concrete Example & Execution Trace**:\n{sub['example']}\n\n"
+            md += f"**Professor's Exam-Scoring Tip**:\n> [!TIP]\n> {sub['tip']}\n\n"
             md += "---\n\n"
 
         if comparison:
@@ -335,13 +335,13 @@ def build_comprehensive_unit_notes(
         if pitfalls:
             md += "## Part 4: Examiner's Pitfalls & Common Traps\n\n"
             for p in pitfalls:
-                md += f"- ⚠️ **Trap**: {p}\n"
+                md += f"- **Trap**: {p}\n"
             md += "\n---\n\n"
 
         if mnemonics:
             md += "## Part 5: 60-Second Flash Memory Hooks & Mnemonics\n\n"
             for m in mnemonics:
-                md += f"- ⚡ **Hook**: {m}\n"
+                md += f"- **Hook**: {m}\n"
             md += "\n"
 
         return {
@@ -357,32 +357,32 @@ def build_comprehensive_unit_notes(
         f"{unit_num}.3 Mathematical Bounds, Analysis, and Algorithmic Operations"
     ]
 
-    md = f"# 📚 {chapter_name} — Comprehensive Syllabus Mastery\n"
+    md = f"# {chapter_name} — Comprehensive Syllabus Mastery\n"
     md += f"*Curriculum: {subject_name} • University Examination Standard*\n\n"
     md += "---\n\n"
     md += "## Part 1: Exhaustive Subtopic-by-Subtopic Theory\n\n"
 
     for idx, topic_title in enumerate(active_subtopics, start=1):
         clean_title = re.sub(r"^\d+\.\d+\s*", "", topic_title)
-        md += f"### 📌 Subtopic {unit_num}.{idx}: {clean_title}\n\n"
-        md += f"💡 **Intuition & Mental Model**:\n"
+        md += f"### Subtopic {unit_num}.{idx}: {clean_title}\n\n"
+        md += f"**Intuition & Mental Model**:\n"
         md += f"In university engineering curricula, `{clean_title}` represents a critical building block of {subject_name}. "
         md += f"It abstracts lower-level computational constraints to provide dependable, structured operations across system boundaries.\n\n"
-        md += f"📖 **Formal Definition & Architectural Model**:\n"
+        md += f"**Formal Definition & Architectural Model**:\n"
         md += f"**Academic Definition**: A disciplined architectural component in {subject_name} that governs execution, state consistency, and data representation.\n\n"
         md += f"- **Key Structural Principles**:\n"
         md += f"  1. **Encapsulation & Interface Boundary**: Clear contract ensuring modularity and low coupling.\n"
         md += f"  2. **State Transition Rigor**: Strictly defined valid state transitions preventing race conditions.\n"
         md += f"  3. **Fault Mitigation**: Built-in exception trapping and retry bounds under partial failures.\n\n"
-        md += f"📐 **Derivations & Mathematical Foundations**:\n"
+        md += f"**Derivations & Mathematical Foundations**:\n"
         md += f"Let the state space of {clean_title} be defined over discrete configuration space $S$. The transition function $\\delta$ satisfies:\n\n"
         md += f"$$\\delta: S \\times I \\to S \\times O$$\n\n"
         md += f"The operational overhead is bounded asymptotically by $\\mathcal{{O}}(N \\log N)$ with space complexity $\\mathcal{{O}}(N)$.\n\n"
-        md += f"🔍 **Concrete Example & Execution Trace**:\n"
+        md += f"**Concrete Example & Execution Trace**:\n"
         md += f"Consider a system executing `{clean_title}` under standard examination test parameters:\n"
         md += f"- **Input Configuration**: Stream of ordered transactions $\\{{T_1, T_2, \\dots, T_k\\}}$ with sequence index $k$.\n"
         md += f"- **Trace**: The orchestrator validates parameter preconditions, transitions local state, and commits output to persistent storage.\n\n"
-        md += f"🎓 **Professor's Exam-Scoring Tip**:\n"
+        md += f"**Professor's Exam-Scoring Tip**:\n"
         md += f"> [!TIP]\n"
         md += f"> In university examinations, examiners specifically award marks for highlighting boundary conditions, state transition flowcharts, and contrasting this approach against alternative paradigms.\n\n"
         md += "---\n\n"
@@ -411,14 +411,14 @@ def build_comprehensive_unit_notes(
     md += "---\n\n"
 
     md += "## Part 4: Examiner's Pitfalls & Common Traps\n\n"
-    md += f"- ⚠️ **Trap 1**: Overlooking boundary constraints and edge cases when analyzing algorithmic convergence in {chapter_name}.\n"
-    md += f"- ⚠️ **Trap 2**: Confusing synchronous blocking calls with asynchronous decoupled messaging.\n"
-    md += f"- ⚠️ **Trap 3**: Assuming physical clock synchronization when analyzing causality in distributed events.\n\n"
+    md += f"- **Trap 1**: Overlooking boundary constraints and edge cases when analyzing algorithmic convergence in {chapter_name}.\n"
+    md += f"- **Trap 2**: Confusing synchronous blocking calls with asynchronous decoupled messaging.\n"
+    md += f"- **Trap 3**: Assuming physical clock synchronization when analyzing causality in distributed events.\n\n"
     md += "---\n\n"
 
     md += "## Part 5: 60-Second Flash Memory Hooks & Key Formulas\n\n"
-    md += f"- ⚡ **Key Invariant**: $\\text{{State}}_{{t+1}} = \\delta(\\text{{State}}_t, \\text{{Event}})$\n"
-    md += f"- ⚡ **Mnemonic Hook**: 'Analyze, Partition, Validate, Commit' (APVC standard exam protocol)\n"
+    md += f"- **Key Invariant**: $\\text{{State}}_{{t+1}} = \\delta(\\text{{State}}_t, \\text{{Event}})$\n"
+    md += f"- **Mnemonic Hook**: 'Analyze, Partition, Validate, Commit' (APVC standard exam protocol)\n"
 
     return {
         "summary_md": md,
