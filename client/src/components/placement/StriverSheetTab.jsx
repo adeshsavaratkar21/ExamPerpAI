@@ -20,6 +20,7 @@ import { STRIVER_STEPS } from '../../data/striverSheetData';
 export default function StriverSheetTab({ solvedIds, onToggleSolved, onSelectHint }) {
   const [searchQuery, setSearchQuery] = useState('');
   const [selectedDifficulty, setSelectedDifficulty] = useState('All');
+  const [patternsOnly, setPatternsOnly] = useState(false);
   const [openSteps, setOpenSteps] = useState({ 1: true, 2: true, 3: true }); // Step 1, 2, 3 open by default
 
   const toggleStep = (stepNumber) => {
@@ -127,6 +128,22 @@ export default function StriverSheetTab({ solvedIds, onToggleSolved, onSelectHin
             ))}
           </div>
 
+          <button
+            type="button"
+            onClick={() => {
+              setPatternsOnly(prev => !prev);
+              setOpenSteps(prev => ({ ...prev, 1: true }));
+            }}
+            className={`px-3 py-1.5 rounded-xl border text-xs font-extrabold transition-all shadow-2xs ${
+              patternsOnly
+                ? 'bg-amber-400 border-amber-500 text-gray-950'
+                : 'bg-white border-gray-200 text-gray-700 hover:bg-amber-50'
+            }`}
+            title="Filter Star (*) and Logic Building Pattern Questions"
+          >
+            * Patterns (22)
+          </button>
+
           {/* Quick Accordion Toggles */}
           <button
             onClick={expandAll}
@@ -146,7 +163,7 @@ export default function StriverSheetTab({ solvedIds, onToggleSolved, onSelectHin
       {/* 3. Steps Accordion List */}
       <div className="space-y-4">
         {STRIVER_STEPS.map((stepItem) => {
-          const isOpen = openSteps[stepItem.step] || Boolean(searchQuery.trim());
+          const isOpen = openSteps[stepItem.step] || Boolean(searchQuery.trim()) || patternsOnly;
 
           // Count step problems and step solved
           let stepTotal = 0;
@@ -159,14 +176,19 @@ export default function StriverSheetTab({ solvedIds, onToggleSolved, onSelectHin
           });
 
           // Filter problems within step
+          const q = searchQuery.trim().toLowerCase();
           const filteredTopics = stepItem.topics.map(topic => {
+            const topicMatches = q && topic.name.toLowerCase().includes(q);
             const matchingProblems = topic.problems.filter(p => {
               const matchDifficulty = selectedDifficulty === 'All' || p.difficulty === selectedDifficulty;
-              const matchSearch = !searchQuery.trim() ||
-                p.title.toLowerCase().includes(searchQuery.toLowerCase()) ||
-                (p.hint && p.hint.toLowerCase().includes(searchQuery.toLowerCase())) ||
-                (p.companies && p.companies.some(c => c.toLowerCase().includes(searchQuery.toLowerCase())));
-              return matchDifficulty && matchSearch;
+              const matchPattern = !patternsOnly || Boolean(p.pattern);
+              const matchSearch = !q ||
+                topicMatches ||
+                p.title.toLowerCase().includes(q) ||
+                (p.pattern && p.pattern.toLowerCase().includes(q)) ||
+                (p.hint && p.hint.toLowerCase().includes(q)) ||
+                (p.companies && p.companies.some(c => c.toLowerCase().includes(q)));
+              return matchDifficulty && matchPattern && matchSearch;
             });
             return {
               ...topic,
@@ -174,7 +196,7 @@ export default function StriverSheetTab({ solvedIds, onToggleSolved, onSelectHin
             };
           }).filter(t => t.problems.length > 0);
 
-          if (searchQuery.trim() && filteredTopics.length === 0) {
+          if ((q || patternsOnly || selectedDifficulty !== 'All') && filteredTopics.length === 0) {
             return null;
           }
 
@@ -232,23 +254,29 @@ export default function StriverSheetTab({ solvedIds, onToggleSolved, onSelectHin
               {/* Step Content: Topics and Problems */}
               {isOpen && (
                 <div className="p-5 sm:p-6 pt-0 border-t border-gray-100 space-y-5 bg-[#FAFAFC]/50">
-                  {filteredTopics.map((topic, tIdx) => (
+                  {filteredTopics.map((topic, tIdx) => {
+                    const topicSolved = topic.problems.filter(p => solvedIds.includes(p.id)).length;
+                    return (
                     <div key={tIdx} className="space-y-2.5">
-                      <h4 className="text-xs font-black text-gray-500 uppercase tracking-wider pt-3 flex items-center gap-2">
+                      <h4 className="text-xs font-black text-gray-500 uppercase tracking-wider pt-3 flex items-center gap-2 flex-wrap">
                         <span className="w-1.5 h-1.5 rounded-full bg-amber-400" />
                         <span>{topic.name}</span>
-                        <span className="text-[10px] text-gray-400 font-bold lowercase">
-                          ({topic.problems.length} problems)
+                        <span className="text-[10px] text-gray-500 font-bold bg-gray-100 px-2 py-0.5 rounded-full normal-case">
+                          {topicSolved}/{topic.problems.length} solved
                         </span>
                       </h4>
 
                       <div className="space-y-2">
-                        {topic.problems.map((prob) => {
+                        {topic.problems.map((prob, pIdx) => {
                           const isSolved = solvedIds.includes(prob.id);
                           const diffColor = 
                             prob.difficulty === 'Easy' ? 'text-emerald-700 bg-emerald-50 border-emerald-200' :
                             prob.difficulty === 'Medium' ? 'text-orange-700 bg-orange-50 border-orange-200' :
                             'text-rose-700 bg-rose-50 border-rose-200';
+                          const targetUrl = prob.leetcode_url || '';
+                          const isTuf = targetUrl.includes('takeuforward.org');
+                          const isGfg = targetUrl.includes('geeksforgeeks.org');
+                          const actionLabel = isTuf ? 'Practice on TUF' : isGfg ? 'Solve on GfG' : 'Solve on LeetCode';
 
                           return (
                             <div
@@ -260,11 +288,11 @@ export default function StriverSheetTab({ solvedIds, onToggleSolved, onSelectHin
                               }`}
                             >
                               {/* Left: Checkbox + Title + Meta */}
-                              <div className="flex items-start sm:items-center gap-3 min-w-0 flex-1">
+                              <div className="flex items-start gap-3 min-w-0 flex-1">
                                 <button
                                   type="button"
                                   onClick={() => onToggleSolved(prob.id)}
-                                  className="mt-0.5 sm:mt-0 text-gray-400 hover:text-emerald-600 transition-colors shrink-0"
+                                  className="mt-0.5 text-gray-400 hover:text-emerald-600 transition-colors shrink-0"
                                   title={isSolved ? "Mark as unsolved" : "Mark as solved"}
                                 >
                                   {isSolved ? (
@@ -276,14 +304,17 @@ export default function StriverSheetTab({ solvedIds, onToggleSolved, onSelectHin
 
                                 <div className="min-w-0 flex-1">
                                   <div className="flex items-center gap-2 flex-wrap">
+                                    <span className="text-[11px] font-black text-gray-400 tabular-nums">
+                                      #{pIdx + 1}
+                                    </span>
                                     <a
-                                      href={prob.leetcode_url}
+                                      href={targetUrl}
                                       target="_blank"
                                       rel="noopener noreferrer"
                                       className={`text-xs sm:text-sm font-extrabold hover:text-amber-600 transition-colors flex items-center gap-1.5 group/title ${
                                         isSolved ? 'line-through text-gray-400 hover:text-gray-600' : 'text-gray-900'
                                       }`}
-                                      title={`Open "${prob.title}" on LeetCode`}
+                                      title={actionLabel}
                                     >
                                       <span>{prob.title}</span>
                                       <ExternalLink className="w-3 h-3 text-gray-400 group-hover/title:text-amber-500 opacity-60 group-hover/title:opacity-100 transition-all" />
@@ -294,8 +325,15 @@ export default function StriverSheetTab({ solvedIds, onToggleSolved, onSelectHin
                                     </span>
                                   </div>
 
+                                  {/* Visual Star / Logic Pattern Preview */}
+                                  {prob.pattern && (
+                                    <div className="mt-2 inline-block rounded-xl bg-gray-950 text-amber-300 px-3 py-2 border border-gray-800 shadow-2xs">
+                                      <pre className="font-mono text-[11px] leading-[1.35] whitespace-pre tracking-widest select-all">{prob.pattern}</pre>
+                                    </div>
+                                  )}
+
                                   {/* Company Badges & Hint Preview */}
-                                  <div className="flex items-center gap-2 mt-1 flex-wrap">
+                                  <div className="flex items-center gap-2 mt-1.5 flex-wrap">
                                     {prob.companies && prob.companies.map((comp, cIdx) => (
                                       <span
                                         key={cIdx}
@@ -306,14 +344,14 @@ export default function StriverSheetTab({ solvedIds, onToggleSolved, onSelectHin
                                     ))}
                                     {prob.hint && (
                                       <span className="text-[11px] text-gray-400 font-medium truncate max-w-sm hidden md:inline-block">
-                                        💡 {prob.hint}
+                                        {prob.hint}
                                       </span>
                                     )}
                                   </div>
                                 </div>
                               </div>
 
-                              {/* Right: Hint + LeetCode Link */}
+                              {/* Right: Hint + Practice Link */}
                               <div className="flex items-center gap-2 self-end sm:self-center shrink-0">
                                 {prob.hint && (
                                   <button
@@ -328,16 +366,16 @@ export default function StriverSheetTab({ solvedIds, onToggleSolved, onSelectHin
                                 )}
 
                                 <a
-                                  href={prob.leetcode_url}
+                                  href={targetUrl}
                                   target="_blank"
                                   rel="noopener noreferrer"
                                   onClick={(e) => {
                                     e.stopPropagation();
                                   }}
                                   className="px-3.5 py-1.5 rounded-xl bg-gray-950 hover:bg-[#FFA116] hover:text-gray-950 text-white text-xs font-black flex items-center gap-1.5 transition-all shadow-2xs group"
-                                  title={`Solve "${prob.title}" directly on LeetCode`}
+                                  title={`${actionLabel}: ${prob.title}`}
                                 >
-                                  <span>Solve on LeetCode</span>
+                                  <span>{actionLabel}</span>
                                   <ExternalLink className="w-3 h-3 text-amber-300 group-hover:text-gray-950 transition-colors" />
                                 </a>
                               </div>
@@ -346,7 +384,8 @@ export default function StriverSheetTab({ solvedIds, onToggleSolved, onSelectHin
                         })}
                       </div>
                     </div>
-                  ))}
+                    );
+                  })}
                 </div>
               )}
             </div>

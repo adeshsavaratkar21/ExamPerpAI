@@ -1,4 +1,4 @@
-// Striver's A2Z DSA Sheet - Complete 450+ Question Curriculum with Direct LeetCode Links
+// Striver's A2Z DSA Sheet - Complete 465+ Question Curriculum with Star (*) Patterns & Direct Practice Links
 export const STRIVER_STEPS = [
   {
     "step": 1,
@@ -12,7 +12,7 @@ export const STRIVER_STEPS = [
             "id": "s1_1",
             "title": "User Input / Output & Data Types",
             "difficulty": "Easy",
-            "leetcode_url": "https://leetcode.com/problems/add-two-integers/",
+            "leetcode_url": "https://takeuforward.org/strivers-a2z-dsa-course/strivers-a2z-dsa-course-sheet-2/",
             "companies": [
               "TCS",
               "Infosys"
@@ -44,7 +44,7 @@ export const STRIVER_STEPS = [
             "id": "s1_4",
             "title": "For loops and While loops",
             "difficulty": "Easy",
-            "leetcode_url": "https://leetcode.com/problems/sum-of-all-odd-length-subarrays/",
+            "leetcode_url": "https://takeuforward.org/strivers-a2z-dsa-course/strivers-a2z-dsa-course-sheet-2/",
             "companies": [
               "TCS"
             ],
@@ -54,7 +54,7 @@ export const STRIVER_STEPS = [
             "id": "s1_5",
             "title": "Functions (Pass by Value vs Reference)",
             "difficulty": "Easy",
-            "leetcode_url": "https://leetcode.com/problems/swap-nodes-in-pairs/",
+            "leetcode_url": "https://takeuforward.org/strivers-a2z-dsa-course/strivers-a2z-dsa-course-sheet-2/",
             "companies": [
               "Cognizant"
             ],
@@ -64,7 +64,7 @@ export const STRIVER_STEPS = [
             "id": "s1_6",
             "title": "Time and Space Complexity Analysis",
             "difficulty": "Easy",
-            "leetcode_url": "https://leetcode.com/problems/maximum-subarray/",
+            "leetcode_url": "https://takeuforward.org/strivers-a2z-dsa-course/strivers-a2z-dsa-course-sheet-2/",
             "companies": [
               "Microsoft",
               "Amazon"
@@ -78,224 +78,246 @@ export const STRIVER_STEPS = [
         "problems": [
           {
             "id": "s1_7",
-            "title": "Pattern 1: Rectangular Star Pattern",
+            "title": "Pattern 1: Rectangular Star (*) Pattern",
             "difficulty": "Easy",
-            "leetcode_url": "https://leetcode.com/problems/triangle/",
+            "leetcode_url": "https://takeuforward.org/strivers-a2z-dsa-course/must-do-pattern-problems-before-starting-dsa/",
             "companies": [
               "TCS Digital"
             ],
-            "hint": "Nested loops: N rows and N columns."
+            "hint": "Nested loops: N rows and N columns.",
+            "pattern": "* * * * *\n* * * * *\n* * * * *\n* * * * *\n* * * * *"
           },
           {
             "id": "s1_8",
-            "title": "Pattern 2: Right-Angled Triangle Pattern",
+            "title": "Pattern 2: Right-Angled Star (*) Triangle",
             "difficulty": "Easy",
-            "leetcode_url": "https://leetcode.com/problems/pascals-triangle/",
+            "leetcode_url": "https://takeuforward.org/strivers-a2z-dsa-course/must-do-pattern-problems-before-starting-dsa/",
             "companies": [
               "Infosys"
             ],
-            "hint": "Row i has i stars."
+            "hint": "Row i has i stars.",
+            "pattern": "*\n* *\n* * *\n* * * *\n* * * * *"
           },
           {
             "id": "s1_9",
             "title": "Pattern 3: Right-Angled Number Pyramid",
             "difficulty": "Easy",
-            "leetcode_url": "https://leetcode.com/problems/pascals-triangle-ii/",
+            "leetcode_url": "https://takeuforward.org/strivers-a2z-dsa-course/must-do-pattern-problems-before-starting-dsa/",
             "companies": [
               "Wipro"
             ],
-            "hint": "Print column index j from 1 to i."
+            "hint": "Print column index j from 1 to i.",
+            "pattern": "1\n1 2\n1 2 3\n1 2 3 4\n1 2 3 4 5"
           },
           {
             "id": "s1_10",
             "title": "Pattern 4: Right-Angled Number Pyramid - II",
             "difficulty": "Easy",
-            "leetcode_url": "https://leetcode.com/problems/triangle/",
+            "leetcode_url": "https://takeuforward.org/strivers-a2z-dsa-course/must-do-pattern-problems-before-starting-dsa/",
             "companies": [
               "Accenture"
             ],
-            "hint": "Print row index i repeatedly."
+            "hint": "Print row index i repeatedly.",
+            "pattern": "1\n2 2\n3 3 3\n4 4 4 4\n5 5 5 5 5"
           },
           {
             "id": "s1_11",
-            "title": "Pattern 5: Inverted Right Pyramid",
+            "title": "Pattern 5: Inverted Right Star (*) Pyramid",
             "difficulty": "Easy",
-            "leetcode_url": "https://leetcode.com/problems/triangle/",
+            "leetcode_url": "https://takeuforward.org/strivers-a2z-dsa-course/must-do-pattern-problems-before-starting-dsa/",
             "companies": [
               "TCS"
             ],
-            "hint": "Stars count decreases as (N - i + 1)."
+            "hint": "Stars count decreases as (N - i + 1).",
+            "pattern": "* * * * *\n* * * *\n* * *\n* *\n*"
           },
           {
             "id": "s1_12",
-            "title": "Pattern 6: Inverted Number Pyramid",
+            "title": "Pattern 6: Inverted Numbered Right Pyramid",
             "difficulty": "Easy",
-            "leetcode_url": "https://leetcode.com/problems/triangle/",
+            "leetcode_url": "https://takeuforward.org/strivers-a2z-dsa-course/must-do-pattern-problems-before-starting-dsa/",
             "companies": [
               "Cognizant"
             ],
-            "hint": "Numbers from 1 to (N - i + 1)."
+            "hint": "Numbers from 1 to (N - i + 1).",
+            "pattern": "1 2 3 4 5\n1 2 3 4\n1 2 3\n1 2\n1"
           },
           {
             "id": "s1_13",
-            "title": "Pattern 7: Star Pyramid (Equilateral)",
+            "title": "Pattern 7: Star (*) Pyramid",
             "difficulty": "Easy",
-            "leetcode_url": "https://leetcode.com/problems/triangle/",
+            "leetcode_url": "https://takeuforward.org/strivers-a2z-dsa-course/must-do-pattern-problems-before-starting-dsa/",
             "companies": [
               "Amazon"
             ],
-            "hint": "Spaces = N-i-1, stars = 2*i + 1."
+            "hint": "Spaces = N-i-1, stars = 2*i + 1.",
+            "pattern": "    *\n   ***\n  *****\n *******\n*********"
           },
           {
             "id": "s1_14",
-            "title": "Pattern 8: Inverted Star Pyramid",
+            "title": "Pattern 8: Inverted Star (*) Pyramid",
             "difficulty": "Easy",
-            "leetcode_url": "https://leetcode.com/problems/triangle/",
+            "leetcode_url": "https://takeuforward.org/strivers-a2z-dsa-course/must-do-pattern-problems-before-starting-dsa/",
             "companies": [
               "Amazon"
             ],
-            "hint": "Spaces = i, stars = 2*(N-i) - 1."
+            "hint": "Spaces = i, stars = 2*(N-i) - 1.",
+            "pattern": "*********\n *******\n  *****\n   ***\n    *"
           },
           {
             "id": "s1_15",
-            "title": "Pattern 9: Diamond Star Pattern",
+            "title": "Pattern 9: Diamond Star (*) Pattern",
             "difficulty": "Easy",
-            "leetcode_url": "https://leetcode.com/problems/triangle/",
+            "leetcode_url": "https://takeuforward.org/strivers-a2z-dsa-course/must-do-pattern-problems-before-starting-dsa/",
             "companies": [
               "Adobe"
             ],
-            "hint": "Combination of pyramid and inverted pyramid."
+            "hint": "Combination of pyramid and inverted pyramid.",
+            "pattern": "    *\n   ***\n  *****\n *******\n*********\n*********\n *******\n  *****\n   ***\n    *"
           },
           {
             "id": "s1_16",
-            "title": "Pattern 10: Half Diamond Star Pattern",
+            "title": "Pattern 10: Half Diamond Star (*) Pattern",
             "difficulty": "Easy",
-            "leetcode_url": "https://leetcode.com/problems/triangle/",
+            "leetcode_url": "https://takeuforward.org/strivers-a2z-dsa-course/must-do-pattern-problems-before-starting-dsa/",
             "companies": [
               "TCS"
             ],
-            "hint": "Grow till N then shrink down to 1."
+            "hint": "Grow till N then shrink down to 1.",
+            "pattern": "*\n**\n***\n****\n*****\n****\n***\n**\n*"
           },
           {
             "id": "s1_17",
             "title": "Pattern 11: Binary Number Triangle Pattern",
             "difficulty": "Easy",
-            "leetcode_url": "https://leetcode.com/problems/triangle/",
+            "leetcode_url": "https://takeuforward.org/strivers-a2z-dsa-course/must-do-pattern-problems-before-starting-dsa/",
             "companies": [
               "Wipro"
             ],
-            "hint": "Alternate 1 and 0 using parity (i + j) % 2."
+            "hint": "Alternate 1 and 0 using parity (i + j) % 2.",
+            "pattern": "1\n0 1\n1 0 1\n0 1 0 1\n1 0 1 0 1"
           },
           {
             "id": "s1_18",
             "title": "Pattern 12: Number Crown Pattern",
             "difficulty": "Easy",
-            "leetcode_url": "https://leetcode.com/problems/triangle/",
+            "leetcode_url": "https://takeuforward.org/strivers-a2z-dsa-course/must-do-pattern-problems-before-starting-dsa/",
             "companies": [
               "Amazon"
             ],
-            "hint": "Numbers forward, spaces 2*(N-i), numbers backwards."
+            "hint": "Numbers forward, spaces 2*(N-i), numbers backwards.",
+            "pattern": "1        1\n12      21\n123    321\n1234  4321\n1234554321"
           },
           {
             "id": "s1_19",
-            "title": "Pattern 13: Increasing Number Triangle",
+            "title": "Pattern 13: Increasing Number Triangle Pattern",
             "difficulty": "Easy",
-            "leetcode_url": "https://leetcode.com/problems/triangle/",
+            "leetcode_url": "https://takeuforward.org/strivers-a2z-dsa-course/must-do-pattern-problems-before-starting-dsa/",
             "companies": [
               "Infosys"
             ],
-            "hint": "Maintain global incrementing counter."
+            "hint": "Maintain global incrementing counter.",
+            "pattern": "1\n2 3\n4 5 6\n7 8 9 10\n11 12 13 14 15"
           },
           {
             "id": "s1_20",
-            "title": "Pattern 14: Increasing Letter Triangle",
+            "title": "Pattern 14: Increasing Letter Triangle Pattern",
             "difficulty": "Easy",
-            "leetcode_url": "https://leetcode.com/problems/triangle/",
+            "leetcode_url": "https://takeuforward.org/strivers-a2z-dsa-course/must-do-pattern-problems-before-starting-dsa/",
             "companies": [
               "Accenture"
             ],
-            "hint": "Characters from 'A' to 'A' + j."
+            "hint": "Characters from 'A' to 'A' + j.",
+            "pattern": "A\nA B\nA B C\nA B C D\nA B C D E"
           },
           {
             "id": "s1_21",
-            "title": "Pattern 15: Reverse Letter Triangle",
+            "title": "Pattern 15: Reverse Letter Triangle Pattern",
             "difficulty": "Easy",
-            "leetcode_url": "https://leetcode.com/problems/triangle/",
+            "leetcode_url": "https://takeuforward.org/strivers-a2z-dsa-course/must-do-pattern-problems-before-starting-dsa/",
             "companies": [
               "TCS"
             ],
-            "hint": "Characters from 'A' up to (N - i)."
+            "hint": "Characters from 'A' up to (N - i).",
+            "pattern": "A B C D E\nA B C D\nA B C\nA B\nA"
           },
           {
             "id": "s1_22",
             "title": "Pattern 16: Alpha-Ramp Pattern",
             "difficulty": "Easy",
-            "leetcode_url": "https://leetcode.com/problems/triangle/",
+            "leetcode_url": "https://takeuforward.org/strivers-a2z-dsa-course/must-do-pattern-problems-before-starting-dsa/",
             "companies": [
               "Wipro"
             ],
-            "hint": "Repeated character ('A' + i - 1)."
+            "hint": "Repeated character ('A' + i - 1).",
+            "pattern": "A\nB B\nC C C\nD D D D\nE E E E E"
           },
           {
             "id": "s1_23",
             "title": "Pattern 17: Alpha-Hill Pattern",
             "difficulty": "Easy",
-            "leetcode_url": "https://leetcode.com/problems/triangle/",
+            "leetcode_url": "https://takeuforward.org/strivers-a2z-dsa-course/must-do-pattern-problems-before-starting-dsa/",
             "companies": [
               "Amazon"
             ],
-            "hint": "Palindrome character hill with spaces."
+            "hint": "Palindrome character hill with spaces.",
+            "pattern": "   A\n  ABA\n ABCBA\nABCDCBA"
           },
           {
             "id": "s1_24",
             "title": "Pattern 18: Alpha-Triangle Pattern",
             "difficulty": "Easy",
-            "leetcode_url": "https://leetcode.com/problems/triangle/",
+            "leetcode_url": "https://takeuforward.org/strivers-a2z-dsa-course/must-do-pattern-problems-before-starting-dsa/",
             "companies": [
               "TCS"
             ],
-            "hint": "Start from 'A' + N - 1 moving backwards."
+            "hint": "Start from 'A' + N - 1 moving backwards.",
+            "pattern": "E\nD E\nC D E\nB C D E\nA B C D E"
           },
           {
             "id": "s1_25",
-            "title": "Pattern 19: Symmetric Void Pattern",
+            "title": "Pattern 19: Symmetric-Void Star (*) Pattern",
             "difficulty": "Easy",
-            "leetcode_url": "https://leetcode.com/problems/triangle/",
+            "leetcode_url": "https://takeuforward.org/strivers-a2z-dsa-course/must-do-pattern-problems-before-starting-dsa/",
             "companies": [
               "Amazon"
             ],
-            "hint": "Mirrored star brackets with hollow center."
+            "hint": "Mirrored star brackets with hollow center.",
+            "pattern": "**********\n****  ****\n***    ***\n**      **\n*        *\n*        *\n**      **\n***    ***\n****  ****\n**********"
           },
           {
             "id": "s1_26",
-            "title": "Pattern 20: Symmetric Butterfly Pattern",
+            "title": "Pattern 20: Symmetric-Butterfly Star (*) Pattern",
             "difficulty": "Easy",
-            "leetcode_url": "https://leetcode.com/problems/triangle/",
+            "leetcode_url": "https://takeuforward.org/strivers-a2z-dsa-course/must-do-pattern-problems-before-starting-dsa/",
             "companies": [
               "Adobe"
             ],
-            "hint": "Expanding wings then contracting wings."
+            "hint": "Expanding wings then contracting wings.",
+            "pattern": "*        *\n**      **\n***    ***\n****  ****\n**********\n****  ****\n***    ***\n**      **\n*        *"
           },
           {
             "id": "s1_27",
-            "title": "Pattern 21: Hollow Rectangle Pattern",
+            "title": "Pattern 21: Hollow Rectangle Star (*) Pattern",
             "difficulty": "Easy",
-            "leetcode_url": "https://leetcode.com/problems/triangle/",
+            "leetcode_url": "https://takeuforward.org/strivers-a2z-dsa-course/must-do-pattern-problems-before-starting-dsa/",
             "companies": [
               "Cognizant"
             ],
-            "hint": "Boundary check: i==0 or i==N-1 or j==0 or j==N-1."
+            "hint": "Boundary check: i==0 or i==N-1 or j==0 or j==N-1.",
+            "pattern": "* * * *\n*     *\n*     *\n* * * *"
           },
           {
             "id": "s1_28",
             "title": "Pattern 22: Number Spiral Matrix Pattern",
             "difficulty": "Medium",
-            "leetcode_url": "https://leetcode.com/problems/spiral-matrix-ii/",
+            "leetcode_url": "https://takeuforward.org/strivers-a2z-dsa-course/must-do-pattern-problems-before-starting-dsa/",
             "companies": [
               "Google",
               "Amazon"
             ],
-            "hint": "Value at (i, j) is N - min(i, j, 2*N-2-i, 2*N-2-j)."
+            "hint": "Value at (i, j) is N - min(i, j, 2*N-2-i, 2*N-2-j).",
+            "pattern": "4 4 4 4 4 4 4\n4 3 3 3 3 3 4\n4 3 2 2 2 3 4\n4 3 2 1 2 3 4\n4 3 2 2 2 3 4\n4 3 3 3 3 3 4\n4 4 4 4 4 4 4"
           }
         ]
       },
@@ -415,10 +437,21 @@ export const STRIVER_STEPS = [
         "name": "Lec 5: Learn Basic Recursion",
         "problems": [
           {
+            "id": "s1_48",
+            "title": "Print Name N times using Recursion",
+            "difficulty": "Easy",
+            "leetcode_url": "https://takeuforward.org/strivers-a2z-dsa-course/strivers-a2z-dsa-course-sheet-2/",
+            "companies": [
+              "TCS",
+              "Infosys"
+            ],
+            "hint": "Base case stops when count > N; recurse with count + 1."
+          },
+          {
             "id": "s1_39",
             "title": "Print 1 to N using Recursion",
             "difficulty": "Easy",
-            "leetcode_url": "https://leetcode.com/problems/power-of-three/",
+            "leetcode_url": "https://takeuforward.org/strivers-a2z-dsa-course/strivers-a2z-dsa-course-sheet-2/",
             "companies": [
               "TCS"
             ],
@@ -428,7 +461,7 @@ export const STRIVER_STEPS = [
             "id": "s1_40",
             "title": "Print N to 1 using Recursion",
             "difficulty": "Easy",
-            "leetcode_url": "https://leetcode.com/problems/power-of-two/",
+            "leetcode_url": "https://takeuforward.org/strivers-a2z-dsa-course/strivers-a2z-dsa-course-sheet-2/",
             "companies": [
               "TCS"
             ],
@@ -438,7 +471,7 @@ export const STRIVER_STEPS = [
             "id": "s1_41",
             "title": "Sum of first N numbers",
             "difficulty": "Easy",
-            "leetcode_url": "https://leetcode.com/problems/add-digits/",
+            "leetcode_url": "https://takeuforward.org/strivers-a2z-dsa-course/strivers-a2z-dsa-course-sheet-2/",
             "companies": [
               "Cognizant"
             ],
@@ -448,7 +481,7 @@ export const STRIVER_STEPS = [
             "id": "s1_42",
             "title": "Factorial of N numbers",
             "difficulty": "Easy",
-            "leetcode_url": "https://leetcode.com/problems/factorial-trailing-zeroes/",
+            "leetcode_url": "https://takeuforward.org/strivers-a2z-dsa-course/strivers-a2z-dsa-course-sheet-2/",
             "companies": [
               "Amazon"
             ],
@@ -692,7 +725,7 @@ export const STRIVER_STEPS = [
             "id": "s3_8",
             "title": "Linear Search",
             "difficulty": "Easy",
-            "leetcode_url": "https://leetcode.com/problems/search-insert-position/",
+            "leetcode_url": "https://takeuforward.org/strivers-a2z-dsa-course/strivers-a2z-dsa-course-sheet-2/",
             "companies": [
               "TCS"
             ],
@@ -761,6 +794,17 @@ export const STRIVER_STEPS = [
               "Amazon"
             ],
             "hint": "Two pointers sliding window: shrink left pointer when current sum exceeds K."
+          },
+          {
+            "id": "s3_41",
+            "title": "Longest Subarray with Sum K (Positives + Negatives)",
+            "difficulty": "Medium",
+            "leetcode_url": "https://leetcode.com/problems/subarray-sum-equals-k/",
+            "companies": [
+              "Amazon",
+              "Google"
+            ],
+            "hint": "Store earliest index of each prefix sum in a HashMap and check (prefixSum - K)."
           }
         ]
       },
@@ -1026,7 +1070,7 @@ export const STRIVER_STEPS = [
             "id": "s3_37",
             "title": "Find the Missing and Repeating Number",
             "difficulty": "Medium",
-            "leetcode_url": "https://leetcode.com/problems/set-mismatch/",
+            "leetcode_url": "https://leetcode.com/problems/find-missing-and-repeated-values/",
             "companies": [
               "Amazon"
             ],
@@ -1339,7 +1383,7 @@ export const STRIVER_STEPS = [
             "id": "s4_25",
             "title": "Minimize Max Distance to Gas Station",
             "difficulty": "Hard",
-            "leetcode_url": "https://leetcode.com/problems/kth-smallest-number-in-multiplication-table/",
+            "leetcode_url": "https://leetcode.com/problems/minimize-max-distance-to-gas-station/",
             "companies": [
               "Google"
             ],
@@ -1940,30 +1984,6 @@ export const STRIVER_STEPS = [
               "Microsoft"
             ],
             "hint": "Interweave copy nodes between originals, copy random links, then detach."
-          },
-          {
-            "id": "s6_30",
-            "title": "LRU Cache (Least Recently Used)",
-            "difficulty": "Medium",
-            "leetcode_url": "https://leetcode.com/problems/lru-cache/",
-            "companies": [
-              "Amazon",
-              "Google",
-              "Microsoft",
-              "Morgan Stanley"
-            ],
-            "hint": "HashMap mapping key to Doubly LinkedList Node for O(1) get and put."
-          },
-          {
-            "id": "s6_31",
-            "title": "LFU Cache (Least Frequently Used)",
-            "difficulty": "Hard",
-            "leetcode_url": "https://leetcode.com/problems/lfu-cache/",
-            "companies": [
-              "Amazon",
-              "Google"
-            ],
-            "hint": "Two hash maps: key-to-node and frequency-to-doublyLinkedList, minFreq tracker."
           }
         ]
       }
@@ -2149,7 +2169,12 @@ export const STRIVER_STEPS = [
               "Amazon"
             ],
             "hint": "Backtracking with bucket sums; target = total / k."
-          },
+          }
+        ]
+      },
+      {
+        "name": "Lec 3: Hard Backtracking",
+        "problems": [
           {
             "id": "s7_17",
             "title": "Palindrome Partitioning",
@@ -2161,12 +2186,7 @@ export const STRIVER_STEPS = [
               "Bloomberg"
             ],
             "hint": "Loop partition cut: if prefix is palindrome, recurse on suffix."
-          }
-        ]
-      },
-      {
-        "name": "Lec 3: Hard Backtracking",
-        "problems": [
+          },
           {
             "id": "s7_18",
             "title": "Word Search in Grid",
@@ -2273,7 +2293,7 @@ export const STRIVER_STEPS = [
             "id": "s8_1",
             "title": "Introduction to Bit Manipulation",
             "difficulty": "Easy",
-            "leetcode_url": "https://leetcode.com/problems/number-of-1-bits/",
+            "leetcode_url": "https://takeuforward.org/strivers-a2z-dsa-course/strivers-a2z-dsa-course-sheet-2/",
             "companies": [
               "TCS"
             ],
@@ -2283,7 +2303,7 @@ export const STRIVER_STEPS = [
             "id": "s8_2",
             "title": "Check if the i-th bit is set or not",
             "difficulty": "Easy",
-            "leetcode_url": "https://leetcode.com/problems/number-of-1-bits/",
+            "leetcode_url": "https://takeuforward.org/strivers-a2z-dsa-course/strivers-a2z-dsa-course-sheet-2/",
             "companies": [
               "Amazon"
             ],
@@ -2293,7 +2313,7 @@ export const STRIVER_STEPS = [
             "id": "s8_3",
             "title": "Set the i-th bit",
             "difficulty": "Easy",
-            "leetcode_url": "https://leetcode.com/problems/number-of-1-bits/",
+            "leetcode_url": "https://takeuforward.org/strivers-a2z-dsa-course/strivers-a2z-dsa-course-sheet-2/",
             "companies": [
               "Microsoft"
             ],
@@ -2303,7 +2323,7 @@ export const STRIVER_STEPS = [
             "id": "s8_4",
             "title": "Clear the i-th bit",
             "difficulty": "Easy",
-            "leetcode_url": "https://leetcode.com/problems/number-of-1-bits/",
+            "leetcode_url": "https://takeuforward.org/strivers-a2z-dsa-course/strivers-a2z-dsa-course-sheet-2/",
             "companies": [
               "Microsoft"
             ],
@@ -2313,7 +2333,7 @@ export const STRIVER_STEPS = [
             "id": "s8_5",
             "title": "Toggle the i-th bit",
             "difficulty": "Easy",
-            "leetcode_url": "https://leetcode.com/problems/number-of-1-bits/",
+            "leetcode_url": "https://takeuforward.org/strivers-a2z-dsa-course/strivers-a2z-dsa-course-sheet-2/",
             "companies": [
               "Amazon"
             ],
@@ -2323,7 +2343,7 @@ export const STRIVER_STEPS = [
             "id": "s8_6",
             "title": "Remove the last set bit (rightmost set bit)",
             "difficulty": "Easy",
-            "leetcode_url": "https://leetcode.com/problems/number-of-1-bits/",
+            "leetcode_url": "https://takeuforward.org/strivers-a2z-dsa-course/strivers-a2z-dsa-course-sheet-2/",
             "companies": [
               "Google"
             ],
@@ -2350,6 +2370,17 @@ export const STRIVER_STEPS = [
               "Amazon"
             ],
             "hint": "While N > 0: N = N & (N - 1), count++."
+          },
+          {
+            "id": "s8_19",
+            "title": "Divide Two Integers without using Multiplication, Division or Mod",
+            "difficulty": "Medium",
+            "leetcode_url": "https://leetcode.com/problems/divide-two-integers/",
+            "companies": [
+              "Facebook",
+              "Amazon"
+            ],
+            "hint": "Exponential subtract: shift divisor left by 31 down to 0 while dividend >= (divisor << i)."
           }
         ]
       },
@@ -2407,6 +2438,16 @@ export const STRIVER_STEPS = [
               "Google"
             ],
             "hint": "XOR(1..N) repeats modulo 4 pattern: [N, 1, N+1, 0]. XOR(L..R) = XOR(R) ^ XOR(L-1)."
+          },
+          {
+            "id": "s8_18",
+            "title": "Power Set using Bit Manipulation",
+            "difficulty": "Medium",
+            "leetcode_url": "https://leetcode.com/problems/subsets/",
+            "companies": [
+              "Amazon"
+            ],
+            "hint": "Loop mask from 0 to (1 << N) - 1: if (mask & (1 << j)) include arr[j]."
           }
         ]
       },
@@ -2454,25 +2495,16 @@ export const STRIVER_STEPS = [
             "hint": "Smallest Prime Factor (SPF) array: repeatedly divide N by SPF[N] in O(log N)."
           },
           {
-            "id": "s8_18",
-            "title": "Power Set using Bit Manipulation",
+            "id": "s8_20",
+            "title": "Find Power of a Number: Pow(x, n) (Binary Exponentiation)",
             "difficulty": "Medium",
-            "leetcode_url": "https://leetcode.com/problems/subsets/",
+            "leetcode_url": "https://leetcode.com/problems/powx-n/",
             "companies": [
+              "Google",
+              "Meta",
               "Amazon"
             ],
-            "hint": "Loop mask from 0 to (1 << N) - 1: if (mask & (1 << j)) include arr[j]."
-          },
-          {
-            "id": "s8_19",
-            "title": "Divide Two Integers without using Multiplication, Division or Mod",
-            "difficulty": "Medium",
-            "leetcode_url": "https://leetcode.com/problems/divide-two-integers/",
-            "companies": [
-              "Facebook",
-              "Amazon"
-            ],
-            "hint": "Exponential subtract: shift divisor left by 31 down to 0 while dividend >= (divisor << i)."
+            "hint": "Square base and halve exponent when even; multiply into answer when exponent is odd."
           }
         ]
       }
@@ -2559,6 +2591,17 @@ export const STRIVER_STEPS = [
               "Facebook"
             ],
             "hint": "Push opening bracket. On closing bracket, check top match."
+          },
+          {
+            "id": "s9_27",
+            "title": "Implement Min Stack",
+            "difficulty": "Medium",
+            "leetcode_url": "https://leetcode.com/problems/min-stack/",
+            "companies": [
+              "Amazon",
+              "Bloomberg"
+            ],
+            "hint": "Store pairs (val, current_min) or encode delta: 2*val - min."
           }
         ]
       },
@@ -2569,7 +2612,7 @@ export const STRIVER_STEPS = [
             "id": "s9_8",
             "title": "Infix to Postfix Conversion using Stack",
             "difficulty": "Medium",
-            "leetcode_url": "https://leetcode.com/problems/basic-calculator-ii/",
+            "leetcode_url": "https://takeuforward.org/strivers-a2z-dsa-course/strivers-a2z-dsa-course-sheet-2/",
             "companies": [
               "Amazon"
             ],
@@ -2579,7 +2622,7 @@ export const STRIVER_STEPS = [
             "id": "s9_9",
             "title": "Prefix to Infix Conversion",
             "difficulty": "Medium",
-            "leetcode_url": "https://leetcode.com/problems/basic-calculator/",
+            "leetcode_url": "https://takeuforward.org/strivers-a2z-dsa-course/strivers-a2z-dsa-course-sheet-2/",
             "companies": [
               "Microsoft"
             ],
@@ -2589,7 +2632,7 @@ export const STRIVER_STEPS = [
             "id": "s9_10",
             "title": "Prefix to Postfix Conversion",
             "difficulty": "Medium",
-            "leetcode_url": "https://leetcode.com/problems/evaluate-reverse-polish-notation/",
+            "leetcode_url": "https://takeuforward.org/strivers-a2z-dsa-course/strivers-a2z-dsa-course-sheet-2/",
             "companies": [
               "Amazon"
             ],
@@ -2599,7 +2642,7 @@ export const STRIVER_STEPS = [
             "id": "s9_11",
             "title": "Postfix to Prefix Conversion",
             "difficulty": "Medium",
-            "leetcode_url": "https://leetcode.com/problems/evaluate-reverse-polish-notation/",
+            "leetcode_url": "https://takeuforward.org/strivers-a2z-dsa-course/strivers-a2z-dsa-course-sheet-2/",
             "companies": [
               "Google"
             ],
@@ -2609,7 +2652,7 @@ export const STRIVER_STEPS = [
             "id": "s9_12",
             "title": "Postfix to Infix Conversion",
             "difficulty": "Medium",
-            "leetcode_url": "https://leetcode.com/problems/basic-calculator-ii/",
+            "leetcode_url": "https://takeuforward.org/strivers-a2z-dsa-course/strivers-a2z-dsa-course-sheet-2/",
             "companies": [
               "Amazon"
             ],
@@ -2636,6 +2679,17 @@ export const STRIVER_STEPS = [
               "Facebook"
             ],
             "hint": "Stack for signs and parenthesis levels; track running result and current operand."
+          },
+          {
+            "id": "s9_31",
+            "title": "Infix to Prefix Conversion using Stack",
+            "difficulty": "Medium",
+            "leetcode_url": "https://takeuforward.org/strivers-a2z-dsa-course/strivers-a2z-dsa-course-sheet-2/",
+            "companies": [
+              "Amazon",
+              "Samsung"
+            ],
+            "hint": "Reverse infix string (swap brackets), convert to postfix under controlled precedence, then reverse back."
           }
         ]
       },
@@ -2778,17 +2832,6 @@ export const STRIVER_STEPS = [
             "hint": "Monotonic decreasing deque storing indices: front is always window max."
           },
           {
-            "id": "s9_27",
-            "title": "Implement Min Stack",
-            "difficulty": "Medium",
-            "leetcode_url": "https://leetcode.com/problems/min-stack/",
-            "companies": [
-              "Amazon",
-              "Bloomberg"
-            ],
-            "hint": "Store pairs (val, current_min) or encode delta: 2*val - min."
-          },
-          {
             "id": "s9_28",
             "title": "The Celebrity Problem",
             "difficulty": "Medium",
@@ -2801,17 +2844,6 @@ export const STRIVER_STEPS = [
             "hint": "Two pointers or stack: if A knows B, A is not celeb, B could be. Verify candidate."
           },
           {
-            "id": "s9_29",
-            "title": "Rotten Oranges (BFS with Queue)",
-            "difficulty": "Medium",
-            "leetcode_url": "https://leetcode.com/problems/rotting-oranges/",
-            "companies": [
-              "Amazon",
-              "Microsoft"
-            ],
-            "hint": "Multi-source BFS: push all initially rotten oranges to queue, step minutes."
-          },
-          {
             "id": "s9_30",
             "title": "Online Stock Span",
             "difficulty": "Medium",
@@ -2821,6 +2853,30 @@ export const STRIVER_STEPS = [
               "Google"
             ],
             "hint": "Monotonic decreasing stack storing (price, span); combine spans while top <= price."
+          },
+          {
+            "id": "s6_30",
+            "title": "LRU Cache (Least Recently Used)",
+            "difficulty": "Medium",
+            "leetcode_url": "https://leetcode.com/problems/lru-cache/",
+            "companies": [
+              "Amazon",
+              "Google",
+              "Microsoft",
+              "Morgan Stanley"
+            ],
+            "hint": "HashMap mapping key to Doubly LinkedList Node for O(1) get and put."
+          },
+          {
+            "id": "s6_31",
+            "title": "LFU Cache (Least Frequently Used)",
+            "difficulty": "Hard",
+            "leetcode_url": "https://leetcode.com/problems/lfu-cache/",
+            "companies": [
+              "Amazon",
+              "Google"
+            ],
+            "hint": "Two hash maps: key-to-node and frequency-to-doublyLinkedList, minFreq tracker."
           }
         ]
       }
@@ -2832,7 +2888,7 @@ export const STRIVER_STEPS = [
     "description": "Continuous subarray optimization, frequency windows, and maximum bounds.",
     "topics": [
       {
-        "name": "Medium Sliding Window",
+        "name": "Lec 1: Medium Problems",
         "problems": [
           {
             "id": "s10_1",
@@ -2921,7 +2977,7 @@ export const STRIVER_STEPS = [
         ]
       },
       {
-        "name": "Hard Sliding Window",
+        "name": "Lec 2: Hard Problems",
         "problems": [
           {
             "id": "s10_9",
@@ -2982,7 +3038,7 @@ export const STRIVER_STEPS = [
             "id": "s11_1",
             "title": "Introduction to Priority Queues using Binary Heaps",
             "difficulty": "Easy",
-            "leetcode_url": "https://leetcode.com/problems/kth-largest-element-in-an-array/",
+            "leetcode_url": "https://takeuforward.org/strivers-a2z-dsa-course/strivers-a2z-dsa-course-sheet-2/",
             "companies": [
               "Amazon"
             ],
@@ -2992,7 +3048,7 @@ export const STRIVER_STEPS = [
             "id": "s11_2",
             "title": "Min Heap and Max Heap Implementation",
             "difficulty": "Medium",
-            "leetcode_url": "https://leetcode.com/problems/kth-largest-element-in-an-array/",
+            "leetcode_url": "https://takeuforward.org/strivers-a2z-dsa-course/strivers-a2z-dsa-course-sheet-2/",
             "companies": [
               "Google"
             ],
@@ -3002,7 +3058,7 @@ export const STRIVER_STEPS = [
             "id": "s11_3",
             "title": "Check if an Array represents a Binary Heap",
             "difficulty": "Easy",
-            "leetcode_url": "https://leetcode.com/problems/kth-largest-element-in-an-array/",
+            "leetcode_url": "https://takeuforward.org/strivers-a2z-dsa-course/strivers-a2z-dsa-course-sheet-2/",
             "companies": [
               "Microsoft"
             ],
@@ -3012,7 +3068,7 @@ export const STRIVER_STEPS = [
             "id": "s11_4",
             "title": "Convert Min Heap to Max Heap in O(N)",
             "difficulty": "Medium",
-            "leetcode_url": "https://leetcode.com/problems/kth-largest-element-in-an-array/",
+            "leetcode_url": "https://takeuforward.org/strivers-a2z-dsa-course/strivers-a2z-dsa-course-sheet-2/",
             "companies": [
               "Amazon"
             ],
@@ -3167,6 +3223,17 @@ export const STRIVER_STEPS = [
               "Amazon"
             ],
             "hint": "Min-heap of size K tracking current min, variable tracking current max."
+          },
+          {
+            "id": "s11_18",
+            "title": "Maximum Sum Combination",
+            "difficulty": "Medium",
+            "leetcode_url": "https://takeuforward.org/strivers-a2z-dsa-course/strivers-a2z-dsa-course-sheet-2/",
+            "companies": [
+              "Amazon",
+              "InterviewBit"
+            ],
+            "hint": "Sort both arrays descending; use max-heap on index pairs (i, j) with a visited set."
           }
         ]
       }
@@ -3344,6 +3411,28 @@ export const STRIVER_STEPS = [
               "Google"
             ],
             "hint": "If total_gas >= total_cost, a solution exists. Reset start = i + 1 when current_tank < 0."
+          },
+          {
+            "id": "s12_16",
+            "title": "Shortest Job First (SJF) CPU Scheduling",
+            "difficulty": "Medium",
+            "leetcode_url": "https://takeuforward.org/strivers-a2z-dsa-course/strivers-a2z-dsa-course-sheet-2/",
+            "companies": [
+              "Microsoft",
+              "TCS"
+            ],
+            "hint": "Sort burst times ascending and accumulate waiting times greedily."
+          },
+          {
+            "id": "s12_17",
+            "title": "Page Faults in LRU Cache Simulation",
+            "difficulty": "Medium",
+            "leetcode_url": "https://leetcode.com/problems/lru-cache/",
+            "companies": [
+              "Oracle",
+              "Qualcomm"
+            ],
+            "hint": "Track active memory frames with recency timestamps or doubly linked list + HashMap."
           }
         ]
       }
@@ -3479,7 +3568,12 @@ export const STRIVER_STEPS = [
               "Google"
             ],
             "hint": "Print when creating thread, remove thread on second visit."
-          },
+          }
+        ]
+      },
+      {
+        "name": "Lec 2: Medium Problems",
+        "problems": [
           {
             "id": "s13_13",
             "title": "Check if Two Trees are Identical",
@@ -3489,12 +3583,7 @@ export const STRIVER_STEPS = [
               "Amazon"
             ],
             "hint": "p.val == q.val && isSame(p.left, q.left) && isSame(p.right, q.right)."
-          }
-        ]
-      },
-      {
-        "name": "Lec 2: Medium Problems",
-        "problems": [
+          },
           {
             "id": "s13_14",
             "title": "Maximum Depth of Binary Tree",
@@ -4568,7 +4657,7 @@ export const STRIVER_STEPS = [
   },
   {
     "step": 16,
-    "title": "Step 16: Dynamic Programming [1D, 2D, Strings, Stocks, LIS, MCM]",
+    "title": "Step 16: Dynamic Programming [1D, 2D, Strings, Stocks, LIS, MCM, Squares]",
     "description": "Optimal substructure, memoization, tabulation, and state compression across all interview patterns.",
     "topics": [
       {
@@ -5143,6 +5232,17 @@ export const STRIVER_STEPS = [
             "hint": "Think backwards: which balloon is burst LAST in range (i, j)."
           },
           {
+            "id": "s16_57",
+            "title": "Evaluate Boolean Expression to True (Boolean Parenthesization)",
+            "difficulty": "Hard",
+            "leetcode_url": "https://leetcode.com/problems/parsing-a-boolean-expression/",
+            "companies": [
+              "Amazon",
+              "Google"
+            ],
+            "hint": "Partition DP dp[i][j][isTrue]: count True and False combinations across &, |, ^ operators."
+          },
+          {
             "id": "s16_52",
             "title": "Palindrome Partitioning II (Minimum Cuts)",
             "difficulty": "Hard",
@@ -5162,7 +5262,12 @@ export const STRIVER_STEPS = [
               "Amazon"
             ],
             "hint": "Loop partition length 1..k: dp[i] = max(max_val * len + dp[i + len])."
-          },
+          }
+        ]
+      },
+      {
+        "name": "Lec 8: DP on Squares",
+        "problems": [
           {
             "id": "s16_54",
             "title": "Maximal Rectangle in Binary Matrix (DP on Squares)",
@@ -5182,16 +5287,6 @@ export const STRIVER_STEPS = [
               "Google"
             ],
             "hint": "dp[i][j] = 1 + min(dp[i-1][j], dp[i][j-1], dp[i-1][j-1]); sum all dp[i][j]."
-          },
-          {
-            "id": "s16_56",
-            "title": "Unique Paths in Grid",
-            "difficulty": "Medium",
-            "leetcode_url": "https://leetcode.com/problems/unique-paths/",
-            "companies": [
-              "Amazon"
-            ],
-            "hint": "dp[i][j] = dp[i-1][j] + dp[i][j-1] with 1D row memory."
           }
         ]
       }
@@ -5289,12 +5384,23 @@ export const STRIVER_STEPS = [
   },
   {
     "step": 18,
-    "title": "Step 18: Advanced Strings Algorithms",
+    "title": "Step 18: Strings [Hard Problems]",
     "description": "Pattern matching algorithms, KMP, Z-algorithm, Rabin-Karp, and Manacher's algorithm.",
     "topics": [
       {
-        "name": "Advanced Pattern Matching",
+        "name": "Lec 1: Hard String Problems",
         "problems": [
+          {
+            "id": "s18_7",
+            "title": "Minimum Number of Bracket Reversals Needed to Make Expression Balanced",
+            "difficulty": "Medium",
+            "leetcode_url": "https://leetcode.com/problems/minimum-add-to-make-parentheses-valid/",
+            "companies": [
+              "Amazon",
+              "Adobe"
+            ],
+            "hint": "Track unmatched open and close parentheses using balance counters or stack."
+          },
           {
             "id": "s18_1",
             "title": "Find the Index of the First Occurrence in a String (KMP Algorithm)",
@@ -5356,6 +5462,28 @@ export const STRIVER_STEPS = [
               "Google"
             ],
             "hint": "Repeat string a until length >= b; check if b is substring, repeat once more if needed."
+          },
+          {
+            "id": "s18_8",
+            "title": "Count and Say (Run-Length Encoding)",
+            "difficulty": "Medium",
+            "leetcode_url": "https://leetcode.com/problems/count-and-say/",
+            "companies": [
+              "Meta",
+              "Bloomberg"
+            ],
+            "hint": "Iteratively describe consecutive identical digit runs from the previous term."
+          },
+          {
+            "id": "s18_9",
+            "title": "Count Palindromic Subsequences",
+            "difficulty": "Hard",
+            "leetcode_url": "https://leetcode.com/problems/count-different-palindromic-subsequences/",
+            "companies": [
+              "Google",
+              "LinkedIn"
+            ],
+            "hint": "Interval DP over substring [i..j] handling matching and mismatching endpoints."
           }
         ]
       }
